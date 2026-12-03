@@ -12,6 +12,7 @@ CARD_BY_MODE = {
     "guide": "This program guide",
     "space": "Rocket launches, ISS passes and mission updates",
     "moon": "Lunar phase, sky position, moonrise and moonset",
+    "stats": "Installed cores, software versions and SD card space",
     "watch": "Daily MiSTer core, arcade and developer release notes",
     "twin-galaxies": "Daily gaming news and recently accepted scores",
 }
@@ -70,7 +71,7 @@ def channel_rows(folder, elapsed, now, engine, normalize):
     if kind == "video":
         clips = indexed_clips(folder, prepared, engine)
         return clock_rows(clips, elapsed, now, choose, normalize,
-                          engine["MOVIE_BREAK_MS"]) if clips else ["No indexed video"]
+                          engine["video_break_ms"](clips)) if clips else ["No indexed video"]
     if kind == "play":
         tracks = json.loads((folder/"music.json").read_text(encoding="utf-8"))
         clips = [(folder/row["audio"], row["duration_ms"]) for row in tracks

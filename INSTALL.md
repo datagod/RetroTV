@@ -33,12 +33,13 @@ Then use the new ZIP and follow the same steps.
 
 Create numbered folders in `/media/fat/games/RetroTV/channels/`. Use a
 folder name like `CH 1 - Cartoons`, with a unique channel number. The
-built-in channels use 0, 12–17, 21–22, and 50.
+built-in channels use 0, 12–17, 20–22, and 50.
 
 - **Video.** Use progressive MPEG-2 Program Stream `.mpg` files with MP2
   audio. The standard picture is 720×480 at 29.97 fps. Files play directly,
-  in filename order, on the broadcast clock. After the last video, a
-  random test card plays for 20 seconds before the first video starts again.
+  in filename order, on the broadcast clock. A single video loops directly.
+  With multiple videos, a random test card plays for 20 seconds after the
+  last video, then the first video starts again.
 - **Pictures.** Use PNG or JPEG files. Images advance in filename order
   every 20 seconds. Use **Page Up** for the next image and **Page Down** for
   the previous image, including when the slideshow has music. A 720×480
@@ -83,19 +84,47 @@ At 1920×1080 HDMI, **Up** and **Down** choose the cabinet. Hold **Shift**
 with either key to cycle through the backgrounds. Choose from solid black,
 ten living rooms from the 1940s–1960s, the original mid-century living room,
 the retro media room, the spacecraft bay, five early-1980s arcades, a
-tropical veranda, and an operational command center.
-**F4** returns to the default XBR cabinet. The video opening is 720×480 pixels.
-At 1080p, press **F4**, then **Down** once for the FPGATron upright or twice
-for the Bubbatron upright.
+tropical veranda, an operational command center, and two Tyrell-inspired
+backgrounds. **F4** returns to the default XBR cabinet. The video opening
+is 720×480 pixels. From the default, press **Down** once for the
+Voight-Kampff-inspired optical console or twice for the large Tyrell
+mechanical console. Further presses reach the Tyrell executive and
+inspection CRTs, then FPGATron and Bubbatron.
+
+Press **T** to show the clock at the top right. Each further press moves it
+clockwise through the other corners, then turns it off. **Shift + T** cycles
+the red alarm, green Weyland-Yutani, amber tube, and woodgrain flip faces.
+The flip clock animates changing digits at the start of each minute. The clock
+reads the MiSTer system time and appears in full-screen captures.
 
 On scrolling information channels, **Page Up** makes the text faster and
 **Page Down** makes it slower. Each press adjusts the speed by 20% of the
 normal rate, within a range of 20%–240%. The Moon channel is a still image.
 
+CH 20 shows installed FPGA core counts by type alongside the MiSTer and
+Linux versions, board model, uptime, and free SD card space. The core tally
+covers the SD card and mounted local drives. Dated versions of a core count
+once per type. Run **Analyze RetroTV Channels** to take a new snapshot.
+The channel displays the saved values and the time they were collected.
+
 CH 21 and CH 22 use the same scrolling controls. Each bulletin refreshes
 once every 24 hours while the MiSTer is on, regardless of the selected
 channel. The SD card keeps the last bulletin available offline. CH 22
 labels recently accepted scores and Submission Watch stories separately.
+
+## Add your own backgrounds
+
+Copy JPEG (`.jpg` or `.jpeg`) or PNG (`.png`) images to
+`/media/fat/games/RetroTV/backgrounds/`. From a PC browsing the SD card,
+open `games/RetroTV/backgrounds`. Use any filename.
+
+**1920×1080** is the native background size. Other 16:9 images scale to fill
+the screen. Other proportions are centered with black borders. Images can
+contain up to 8,294,400 pixels, the size of a 3840×2160 image.
+
+At 1080p, **Shift + Up** and **Shift + Down** pick up the files and cycle
+through them in filename order after the built-in backgrounds. From solid
+black, **Shift + Down** takes you straight to the last custom image.
 
 ## Capture and view screenshots
 

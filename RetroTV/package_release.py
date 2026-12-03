@@ -11,9 +11,9 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 WORKERS = (
     "retrotv-menu.sh", "retrotv-broadcast.py", "retrotv-music.py", "retrotv-news.py",
-    "retrotv_guide.py", "retrotv_moon.py", "retrotv_space.py", "retrotv_weather.py",
+    "retrotv_guide.py", "retrotv_moon.py", "retrotv_space.py", "retrotv_weather.py", "retrotv_stats.py",
     "retrotv_screenshots.py", "retrotv_scenes.py", "retrotv_watch.py",
-    "retrotv_daily.py", "retrotv_twingalaxies.py",
+    "retrotv_daily.py", "retrotv_twingalaxies.py", "retrotv_clock.py", "retrotv_artwork.py",
     "astronomy_engine-2.1.19-py3-none-any.whl", "assets/music-stock.png", "assets/test-card-stock.png",
 )
 

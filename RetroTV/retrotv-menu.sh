@@ -15,6 +15,7 @@ ACTIVE_PID=/tmp/retrotv-active-mpg-pid
 RESCAN=/tmp/retrotv-rescan-mpg
 BC=/media/fat/linux/retrotv-broadcast.py
 MUSIC=/media/fat/linux/retrotv-music.py
+NEWS=/media/fat/linux/retrotv-news.py
 
 log() {
     echo "$(date '+%H:%M:%S') $1" >> "$LOG"
@@ -97,7 +98,15 @@ process_channels() {
             result="Screenshots ready"
         elif [ -f "$folder/.retrotv-news" ]; then
             found=1
-            result="News ready"
+            if [ "$(one_line "$folder/.retrotv-news")" = stats ]; then
+                if python3 "$NEWS" "$folder" --refresh-cache >/dev/null; then
+                    result="Updated stats snapshot"
+                else
+                    result=Failed
+                fi
+            else
+                result="News ready"
+            fi
         elif has_media "$folder" ! -name '.*' -iname '*.mp3'; then
             found=1
             echo "Indexing music $one"
@@ -199,7 +208,7 @@ trap stop_workers EXIT
 trap 'exit 0' HUP INT TERM
 for daily in "$ROOT/CH 21 - MiSTer Watch" "$ROOT/CH 22 - Twin Galaxies"; do
     if [ -f "$daily/.retrotv-news" ]; then
-        python3 -u /media/fat/linux/retrotv-news.py "$daily" --daily-bulletin >> "$LOG" 2>&1 &
+        python3 -u "$NEWS" "$daily" --daily-bulletin >> "$LOG" 2>&1 &
         daily_pids="$daily_pids $!"
     fi
 done

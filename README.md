@@ -3,21 +3,28 @@
 RetroTV turns a MiSTer FPGA into a channel-surfing CRT. Add your own movies,
 music, or pictures, or tune to the built-in blue information channels.
 Movies on each channel run on a shared broadcast clock, so switching back
-joins the program already in progress. Each video playlist wraps through
-a 20-second random test card before the first video starts again.
+joins the program already in progress. A channel with one video loops
+directly. A channel with multiple videos shows a random test card for
+20 seconds after the last video, then starts again.
 
 [Download RetroTV for MiSTer](https://github.com/datagod/RetroTV/releases/latest) ·
 [Installation and setup](INSTALL.md)
 
 On 1080p HDMI, RetroTV opens on a late-1980s Trinitron XBR-inspired set.
 The tube opening displays a 720×480 picture pixel-for-pixel. Up and Down
-cycle through 25 cabinet views, including full-height FPGATron and Bubbatron
+cycle through 29 cabinet views, including full-height FPGATron and Bubbatron
 uprights, a separate flat Robotron bezel, original Defender and Pac-Man designs,
 and TV sets inspired by Nintendo, Sega, Atari,
-Sony PlayStation, and NEC TurboGrafx. Hold Shift with Up or Down to cycle
-through twenty-one backgrounds, including solid black, ten period living rooms,
-five arcades, a tropical veranda, and an operational command center. F4 returns
+Sony PlayStation, and NEC TurboGrafx. The Tyrell homage includes executive and
+inspection CRTs, a mechanical console, and a Voight-Kampff-inspired
+optical console. Hold Shift with Up or Down to cycle through 23
+backgrounds, including solid black, period living rooms, arcades, and a Tyrell
+sunset atrium and rainy observation terrace. F4 returns
 to the default cabinet. The loading screen shows the keyboard controls.
+
+Drop JPEG or PNG images into `games/RetroTV/backgrounds` on the MiSTer
+SD card. Use a 1920×1080 image for a full-screen fit. Other 16:9 sizes also
+fill the screen. Shift + Up / Down cycles through your images.
 
 ![RetroTV Moon channel on the Sony Trinitron XBR cabinet](docs/images/retrotv-moon-xbr.png)
 
@@ -28,6 +35,8 @@ to the default cabinet. The loading screen shows the keyboard controls.
 | Left / Right | Change channel |
 | Up / Down | Change cabinet |
 | Shift + Up / Down | Change the background at 1080p |
+| T | Show the scene clock, move it through all four corners, or hide it |
+| Shift + T | Cycle the red alarm, green Weyland-Yutani, amber tube, and 1970s flip clock faces |
 | F1 | Open the channel guide. Type two digits to tune, such as `00` or `13` |
 | F4 | Return to the default XBR cabinet |
 | N / P | Next / previous video or song |
@@ -48,6 +57,7 @@ to the default cabinet. The loading screen shows the keyboard controls.
 | 15 · What's On Now | The schedule for your own channels |
 | 16 · Space Desk | Launches, ISS passes, and space headlines |
 | 17 · Moon | Local phase, sky position, moonrise and moonset in one still snapshot per day |
+| 20 · MiSTer Stats | Installed core counts, MiSTer and Linux versions, and free SD card space |
 | 21 · MiSTer Watch | Daily scrolling bulletin with new cores, arcade builds, developer notes, and utility releases |
 | 22 · Twin Galaxies | Daily gaming headlines, Submission Watch, and recently accepted scores |
 | 50 · Screenshots | Saved TV pictures with slide transitions |

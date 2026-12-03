@@ -47,6 +47,7 @@ PANEL_HEADER = {
     "weather": ("CH 14  /  WEATHER", "LOCAL WEATHER"),
     "guide": ("CH 15 / WHAT'S ON NOW", "RETROTV PROGRAM GUIDE"),
     "space": ("CH 16  /  SPACE DESK", "LAUNCHES / ISS / NEWS"),
+    "stats": ("CH 20 / MISTER STATS", "LOCAL SYSTEM REPORT"),
     "watch": ("CH 21 / MISTER WATCH", "DAILY RELEASE WIRE"),
     "twin-galaxies": ("CH 22 / TWIN GALAXIES", "DAILY SCORE WIRE"),
 }
@@ -418,6 +419,8 @@ class BulletinRenderer:
                 elif panel == "weather":
                     notice = "LAST WEATHER REPORT" if bulletin else (
                         "WEATHER UNAVAILABLE" if offline else "LOCATING LOCAL WEATHER")
+                elif panel == "stats":
+                    notice = "RUN ANALYZE RETROTV CHANNELS"
                 else:
                     notice = "DATA UNAVAILABLE" if offline else (
                         "READING CHANNELS" if panel == "guide" else "CONNECTING TO SPACE FEEDS")
@@ -433,6 +436,9 @@ class BulletinRenderer:
                     elif panel == "space":
                         color = "amber" if row.startswith(("T-", "Est. T-")) else "white"
                         part.append((row, color, scale if row_index == 0 else label_scale))
+                    elif panel == "stats":
+                        color = "amber" if row.startswith(("Total:", "SD free:")) else "white"
+                        part.append((row, color, scale if index == 0 else label_scale))
                     elif panel == "watch":
                         roundup = heading in ("New arcade releases", "Arcade updates")
                         color = "amber" if row_index == 0 and not roundup else "white"
@@ -517,7 +523,8 @@ def publish(memory, tty, renderer, bulletin, bank, stock=False, offline=False, w
     with tty.open("ab", buffering=0) as port:
         port.write(bytes([0xD4 + bank]))
     panel = "weather" if weather else panel
-    kind = {"guide": "Program guide", "weather": "Weather", "space": "Space Desk"}.get(panel, "News")
+    kind = {"guide": "Program guide", "weather": "Weather", "space": "Space Desk",
+            "stats": "MiSTer Stats"}.get(panel, "News")
     if panel in DAILY_BULLETINS:
         kind = DAILY_BULLETINS[panel][0]
     units = "sections" if panel else "headlines"
@@ -555,6 +562,10 @@ def channel_bulletin(folder):
 
         bulletin, update = retrotv_guide.source(folder, normalize_title, ASSET_DIR)
         return mode, bulletin, update
+    if mode == "stats":
+        import retrotv_stats
+
+        return mode, retrotv_stats.load(cache), lambda _: retrotv_stats.snapshot(folder.parents[3], normalize_title)
     if mode == "space":
         import retrotv_space
 
@@ -632,6 +643,9 @@ def play(folder, tty):
         time.sleep(.05)
         offline = daily and bool((bulletin or {}).get("offline"))
         bank = publish(memory, tty, renderer, bulletin, 0, stock, offline=offline, panel=panel)
+        if panel == "stats":
+            while True:
+                signal.pause()
         if daily:
             # The boot worker owns network refreshes. The display only reads its cache.
             while True:
@@ -696,6 +710,8 @@ def main():
                 save_bulletin(args.folder / CACHE_NAME, bulletin)
             if mode == "guide":
                 print("Read {} program listings.".format(len(bulletin["sections"])), flush=True)
+            elif mode == "stats":
+                print("Saved MiSTer Stats snapshot.", flush=True)
             elif mode == "space":
                 print("Saved Space Desk bulletin.", flush=True)
             elif mode == "weather":

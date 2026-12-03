@@ -87,6 +87,7 @@ def install(card, payload):
         executable = source.suffix == ".sh" or source.name == "retrotv-main"
         write(target, source.read_bytes(), 0o755 if executable else 0o644)
 
+    (card / "games/RetroTV/backgrounds").mkdir(parents=True, exist_ok=True)
     update_config(card / "MiSTer.ini", add_core_setting, 0o644)
     update_config(card / "linux/user-startup.sh", add_startup_command, 0o755)
 

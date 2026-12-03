@@ -284,6 +284,10 @@ def clock_epoch():
     return epoch
 
 
+def video_break_ms(clips):
+    return MOVIE_BREAK_MS if len(clips) > 1 else 0
+
+
 def clock_position(clips, elapsed_ms, break_ms=0):
     total = sum(duration for _, duration in clips)
     position = max(0, elapsed_ms) % (total + break_ms)
@@ -541,9 +545,10 @@ class ChannelPlayback:
                 if not clips:
                     raise ValueError("Channel contains no playable MPG files")
                 elapsed_ms = int((time.time() - controller.epoch) * 1000)
-                clip, into = clock_position(clips, elapsed_ms, MOVIE_BREAK_MS)
+                break_ms = video_break_ms(clips)
+                clip, into = clock_position(clips, elapsed_ms, break_ms)
                 if clip is None:
-                    playing = self.start_break(channel, clips[0][0], MOVIE_BREAK_MS - into, begin)
+                    playing = self.start_break(channel, clips[0][0], break_ms - into, begin)
                 else:
                     playing = self.mount(clip, into, channel, begin,
                                          lambda frame: controller.send_current(serial, frame))
@@ -592,8 +597,9 @@ class ChannelPlayback:
                 clip = clips[0 if key == 0xA9 else -1][0]
             else:
                 active = first_line(ACTIVE)
-                if eof and active == str(clips[-1][0]):
-                    self.start_break(channel, clips[0][0], MOVIE_BREAK_MS, send)
+                break_ms = video_break_ms(clips)
+                if eof and break_ms and active == str(clips[-1][0]):
+                    self.start_break(channel, clips[0][0], break_ms, send)
                     return
                 clip, _ = choose_clip(clips, "next" if key == 0xA9 else "previous", active, 0)
             self.mount(clip, 0, "", send, send)

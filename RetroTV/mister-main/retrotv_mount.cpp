@@ -276,6 +276,13 @@ bool retrotv_keyboard(uint16_t key, int press)
         }
         return true;
     }
+    if (key == KEY_T && !user_io_osd_is_visible()) {
+        if (press == 1) {
+            send_media_key('c');
+            send_media_key((get_key_mod() & (LSHIFT | RSHIFT)) ? 'T' : 't', scene_socket);
+        }
+        return true;
+    }
     if (key == KEY_UP || key == KEY_DOWN) {
         static unsigned shifted_arrows = 0;
         const unsigned flag = key == KEY_UP ? 1 : 2;
