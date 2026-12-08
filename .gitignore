@@ -40,3 +40,5 @@ RetroTV/output/
 RetroTV/channels/**
 !RetroTV/channels/*/
 !RetroTV/channels/*/.retrotv-news
+!RetroTV/channels/*/.retrotv-telnet
+!RetroTV/channels/*/.retrotv-live

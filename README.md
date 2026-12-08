@@ -1,7 +1,8 @@
 # RetroTV
 
-RetroTV turns a MiSTer FPGA into a channel-surfing CRT. Add your own movies,
-music, or pictures, or tune to the built-in blue information channels.
+RetroTV turns a MiSTer FPGA into a channel-surfing CRT. Play your own movies,
+MP3s, MIDI files, and pictures. Built-in channels include live TV, streaming
+music, a Telnet terminal, and the blue information channels.
 Movies on each channel run on a shared broadcast clock, so switching back
 joins the program already in progress. A channel with one video loops
 directly. A channel with multiple videos shows a random test card for
@@ -20,7 +21,11 @@ inspection CRTs, a mechanical console, and a Voight-Kampff-inspired
 optical console. Hold Shift with Up or Down to cycle through 23
 backgrounds, including solid black, period living rooms, arcades, and a Tyrell
 sunset atrium and rainy observation terrace. F4 returns
-to the default cabinet. The loading screen shows the keyboard controls.
+to the default cabinet. The startup screen shows the keyboard controls.
+
+When a channel takes more than a second to load, its banner shows the
+elapsed wait, for example `CH 26 LOADING 00:04`. The timer clears when the
+channel is ready and resets when you tune to another channel.
 
 Drop JPEG or PNG images into `games/RetroTV/backgrounds` on the MiSTer
 SD card. Use a 1920×1080 image for a full-screen fit. Other 16:9 sizes also
@@ -42,7 +47,8 @@ fill the screen. Shift + Up / Down cycles through your images.
 | N / P | Next / previous video or song |
 | Space | Pause or resume |
 | M | Mute or unmute |
-| Page Up / Page Down | Next / previous slideshow image, or faster / slower text on scrolling channels |
+| Page Up / Page Down | Select a track on CH 23, advance a slideshow, or adjust text scrolling speed |
+| Enter | Play the highlighted track on CH 23 |
 | Print Screen | Save the TV picture to CH 50 |
 | Esc | Return to the MiSTer menu |
 
@@ -60,7 +66,18 @@ fill the screen. Shift + Up / Down cycles through your images.
 | 20 · MiSTer Stats | Installed core counts, MiSTer and Linux versions, and free SD card space |
 | 21 · MiSTer Watch | Daily scrolling bulletin with new cores, arcade builds, developer notes, and utility releases |
 | 22 · Twin Galaxies | Daily gaming headlines, Submission Watch, and recently accepted scores |
+| 24 · Telnet | Interactive color terminal for BBSes and other Telnet hosts. |
+| 25 · Multiplex.FM | Live audio and video from [Multiplex.FM](https://readmultiplex.com/x-live.html). [Setup](INSTALL.md#watch-multiplexfm) |
+| 26 · CineMood | 1960s spy-jazz. [Uncle’s Midnight Lounge](https://www.youtube.com/watch?v=gzKa0BiRszI) |
+| 27 · CineMood | French noir lounge. [The Ghost Café of Paris](https://www.youtube.com/watch?v=0ZxXL0ZpX-I) |
+| 28 · CineMood | Retro space jazz. [Orbital Lounge Vol. 3](https://www.youtube.com/watch?v=4P3JXJln_1c) |
+| 29 · CineMood | British spy-jazz. [On Her Majesty’s Service](https://www.youtube.com/watch?v=mGAYpjpCTo8) |
+| 30 · CineMood | 1970s Cold War noir. [The Untouchable Department](https://www.youtube.com/watch?v=vzIf36CtY60) |
 | 50 · Screenshots | Saved TV pictures with slide transitions |
+
+Channels 26–30 stream CineMood’s stereo audio from YouTube with still cover
+art. Allow about a minute for the MiSTer to resolve the stream. See the
+[CineMood setup instructions](INSTALL.md#listen-to-cinemood).
 
 The RetroTV installer includes these channels, the cabinet and background
 artwork, and a stock image for music channels. On scrolling channels, each
@@ -72,6 +89,7 @@ restarted.
 
 | Channel | What it shows |
 | --- | --- |
+| 23 · FM MIDI | Compact track list for your own MIDI or MP3 files. [Channel setup](INSTALL.md#add-your-own-channels) |
 | 52 · Fireplace | A five-minute excerpt of a crackling wood fire from Berkeley Community Media. [Original footage, license, and credits](RetroTV/FIREPLACE.md) |
 
 To add Fireplace, put a RetroTV-compatible `.mpg` file in

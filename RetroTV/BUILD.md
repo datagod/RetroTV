@@ -17,6 +17,17 @@ the Main source root. With the Arm GNU Toolchain
 `10.2-2020.11` for `arm-none-linux-gnueabihf` on PATH, run `make`
 in that directory. The build writes `bin/MiSTer`.
 
+## FM MIDI library
+
+With CMake, make, curl, and the ARM toolchain on PATH, run this on Linux or WSL.
+
+```sh
+sh RetroTV/build_midi_library.sh dist/midi
+```
+
+The build pins libADLMIDI, uses the DOSBox OPL3 engine, and produces the
+ARM hard-float library and its corresponding source archive.
+
 ## Installer package
 
 Download the
@@ -24,7 +35,7 @@ Download the
 then run this from the RetroTV repository root:
 
 ```sh
-python3 RetroTV/package_release.py output_files/Raster.rbf /path/to/Main_MiSTer/bin/MiSTer cacert-2026-11-05.pem dist/RetroTV-mister.zip
+python3 RetroTV/package_release.py output_files/Raster.rbf /path/to/Main_MiSTer/bin/MiSTer cacert-2026-11-05.pem dist/RetroTV-mister.zip --midi-dir dist/midi
 ```
 
 The packager uses an explicit list of program files and artwork assets.
@@ -60,3 +71,10 @@ contiguous, with each upper bound exclusive.
 | Five game-company cabinet frames for the fallback view | `0x36800000`–`0x37200000` |
 | Five arcade cabinet frames for the fallback view | `0x37200000`–`0x37C00000` |
 | Three classic-title arcade frames for the fallback view | `0x37C00000`–`0x38200000` |
+| CH 25 packed YUYV frames (three 512 KiB banks) | `0x38200000`–`0x38380000` |
+
+Install the core and Python player together for CH 25. Its live worker uses
+the source's 568×320 at 30 fps and publishes a bank with UART bytes
+`0xDC`–`0xDE`. The FPGA uses BT.601 limited-range YUYV, in byte order
+Y0, Cb, Y1, Cr. Set `RETROTV_LIVE_RGB=1` in the worker's environment to
+use the previous 320×180 RGB555 path with an older core.

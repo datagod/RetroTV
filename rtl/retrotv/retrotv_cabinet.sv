@@ -153,7 +153,7 @@ module retrotv_cabinet (
     input  wire        xbr_requested,
     input  wire        xbr_gallery,
     input  wire [4:0]  xbr_last_slot,
-    input  wire [2:0]  music_art,
+    input  wire [4:0]  music_art, // {live, live bank high, news, enabled, bank low}
     input  wire        ioctl_download,
     input  wire [15:0] ioctl_index,
     input  wire        ioctl_wr,
@@ -418,16 +418,14 @@ reg [63:0] line_wdata = 64'd0;
 reg        line_toggle = 1'b0;
 reg [9:0]  finished_line = 10'd0;
 
-(* altera_attribute = "-name SYNCHRONIZER_IDENTIFICATION FORCED_IF_ASYNCHRONOUS" *)
-reg        tog_m1 = 1'b0;
-(* altera_attribute = "-name SYNCHRONIZER_IDENTIFICATION FORCED_IF_ASYNCHRONOUS" *)
-reg        tog_m2 = 1'b0;
 reg        tog_seen = 1'b0;
-(* altera_attribute = "-name SYNCHRONIZER_IDENTIFICATION FORCED_IF_ASYNCHRONOUS" *)
-reg [9:0]  fin_m1 = 10'd0;
-reg [9:0]  fin_m2 = 10'd0;
+wire       completed_toggle;
+wire [9:0] completed_line;
+video_config_cdc #(.WIDTH(11)) completed_scanline (
+    .src_clk(clk_vid), .dst_clk(clk_mem),
+    .src_data({line_toggle, finished_line}), .dst_data({completed_toggle, completed_line}));
 
-wire toggle_edge = (tog_m2 != tog_seen);
+wire toggle_edge = (completed_toggle != tog_seen);
 wire [2:0] layout_mem;
 video_config_cdc #(.WIDTH(3)) cabinet_fill_config(
     .src_clk(clk_vid), .dst_clk(clk_mem), .src_data({xbr, trinitron, compact}), .dst_data(layout_mem));
@@ -436,8 +434,8 @@ wire fill_compact = fill_layout[0];
 wire fill_trinitron = fill_layout[1];
 wire fill_xbr = fill_layout[2];
 wire [10:0] fill_height = fill_xbr ? 11'd720 : fill_compact ? 11'd624 : 11'd480;
-reg [1:0] bank_art = 2'b00;
-wire [9:0] display_now = add_display_line(fin_m2, 2'd1, fill_height);
+reg [1:0] bank_art = 2'b00, bank_live = 2'b00;
+wire [9:0] display_now = add_display_line(completed_line, 2'd1, fill_height);
 wire catchup = toggle_edge && (state != ST_IDLE) && (display_now == fill_line);
 
 wire glass = fill_xbr ? (fill_line >= 10'd110 && fill_line < 10'd590) :
@@ -449,9 +447,10 @@ wire [9:0] art_top = fill_xbr ? 10'd110 : fill_compact ? 10'd48 : 10'd15;
 // first glass line so a track transition cannot split a displayed still.
 localparam [28:0] ART_BASE0 = 29'h061D0000; // physical 0x30E80000
 localparam [28:0] ART_BASE1 = 29'h061DA000; // physical 0x30ED0000
-(* altera_attribute = "-name SYNCHRONIZER_IDENTIFICATION FORCED_IF_ASYNCHRONOUS" *)
-reg [2:0] art_m1 = 3'b000, art_m2 = 3'b000;
-reg [2:0] art_frame = 3'b000;
+wire [4:0] art_m2;
+video_config_cdc #(.WIDTH(5)) art_config (
+    .src_clk(clk_sys), .dst_clk(clk_mem), .src_data(music_art), .dst_data(art_m2));
+reg [4:0] art_frame = 5'b00000;
 reg [11:0] news_scroll = 12'd0;
 reg [3:0]  news_frame_phase = 4'd0;
 reg [11:0] news_line = 12'd0;
@@ -464,7 +463,17 @@ wire [5:0] news_phase_sum = {2'b00,news_frame_phase} + news_display_rate;
 wire [1:0] news_step = news_phase_sum[5:4];
 wire [9:0] news_view_height = fill_compact ? 10'd480 : 10'd379;
 reg [16:0] art_line_off = 17'd0;
-wire art_line = glass && art_frame[1];
+wire art_line = glass && art_frame[1] && !art_frame[4];
+// CH 25 uses one packed YUYV image for all cabinet layouts.
+localparam [28:0] LIVE_BASE = 29'h07040000; // physical 0x38200000
+wire [9:0] live_top = fill_xbr ? 10'd190 : fill_compact ? 10'd128 : 10'd44;
+wire live_glass = glass && art_frame[4];
+wire live_line = live_glass && fill_line >= live_top && fill_line < live_top + 10'd320;
+wire live_span = live_line && span_idx != 0 &&
+    (fill_compact ? span_idx < 3'd4 : span_idx < 3'd3);
+wire [7:0] live_left_word = fill_xbr ? 8'd57 : fill_trinitron ? 8'd49 :
+    fill_compact ? 8'd33 : BEZ_L_END;
+reg [15:0] live_line_off = 16'd0;
 wire art_span = art_line && span_idx != 0 &&
     (fill_compact ? span_idx < 3'd4 : span_idx < 3'd3);
 reg [7:0] span_word, span_len;
@@ -472,7 +481,21 @@ reg [2:0] span_last;
 wire [7:0] native_bezel_words = fill_xbr ? 8'd38 : fill_trinitron ? 8'd30 : 8'd24;
 
 always @* begin
-    if (fill_compact && glass) begin
+    if (live_glass) begin
+        span_last = !live_line ? 3'd1 : fill_compact ? 3'd4 : 3'd3;
+        if (span_idx == 0) begin
+            span_word = fill_compact ? 8'd0 : BEZ_L_WORD;
+            span_len = fill_compact ? native_bezel_words : BEZ_L_LEN;
+        end else if (live_span) begin
+            span_word = live_left_word + {span_idx[1:0] - 2'd1, 6'b0};
+            span_len = !fill_compact && span_idx == 3'd2 ? 8'd43 :
+                span_idx == 3'd3 ? 8'd14 : 8'd64;
+        end else begin
+            span_word = fill_xbr ? 8'd218 : fill_trinitron ? 8'd210 :
+                fill_compact ? 8'd184 : BEZ_R_WORD;
+            span_len = fill_compact ? native_bezel_words : BEZ_R_LEN;
+        end
+    end else if (fill_compact && glass) begin
         span_last = art_line ? 3'd4 : 3'd1;
         if (span_idx == 0) begin
             span_word = 8'd0;
@@ -545,9 +568,14 @@ wire [2:0] news_page = fill_trinitron ? {2'b10,news_line_bank} :
 wire [28:0] news_line_addr = 29'h06500000 + {6'd0,news_page,news_line,8'd0};
 wire [28:0] art_line_addr = art_frame[2] ? news_line_addr :
     art_frame_base + {12'd0,art_line_off};
-wire [28:0] fetch_addr = art_span ?
-    art_line_addr +
-        (span_idx == 3'd3 ? 29'd128 : span_idx == 3'd2 ? 29'd64 : 29'd0) :
+wire [28:0] art_span_off = span_idx == 3'd3 ? 29'd128 :
+    span_idx == 3'd2 ? 29'd64 : 29'd0;
+// Each live page starts on a 512 KiB boundary. The old, narrower fallback
+// uses a centered crop starting 68 source pixels into each line.
+wire [28:0] live_addr = LIVE_BASE + {11'd0,art_frame[3],art_frame[0],16'd0} +
+    {13'd0,live_line_off} + (fill_compact ? 29'd0 : 29'd17);
+wire [28:0] fetch_addr = live_span ? live_addr + art_span_off :
+    art_span ? art_line_addr + art_span_off :
     cabinet_frame_base + {11'd0,line_off} + {21'd0,span_word};
 reg [28:0] fetch_addr_q = 29'd0;
 reg [7:0] fetch_len_q = 8'd0;
@@ -574,7 +602,7 @@ assign cabinet_addr = cabinet_rd ? fetch_addr_q :
 assign cabinet_din = pack_word;
 
 wire [9:0] pending_target = add_display_line(
-    toggle_edge ? fin_m2 : pending_line, 2'd2, fill_height);
+    toggle_edge ? completed_line : pending_line, 2'd2, fill_height);
 wire [16:0] art_row = {7'd0,pending_target} - {7'd0,art_top};
 // During a refresh, the old strip continues above the join. Row zero of
 // the new strip follows it, so the join moves with the ordinary scroll.
@@ -586,14 +614,18 @@ wire [16:0] art_row_words = fill_trinitron ?
     fill_compact ? (art_row << 7) + (art_row << 5) :
     (art_row << 6) + (art_row << 5) + (art_row << 3) + (art_row << 1) + art_row;
 
+wire [15:0] live_row = {6'd0,pending_target} - {6'd0,live_top};
+wire [15:0] live_row_words = (live_row << 7) + (live_row << 3) +
+    (live_row << 2) + (live_row << 1); // 568 pixels, four pixels per DDR word
+
 always @(posedge clk_mem) begin
-    art_m1 <= music_art;
-    art_m2 <= art_m1;
     line_we <= 1'b0;
     fifo_rd <= 1'b0;
 
     if (rst_mem) begin
-        art_frame <= 3'b000;
+        art_frame <= 5'b00000;
+        live_line_off <= 16'd0;
+        bank_live <= 2'b00;
         news_scroll <= 12'd0;
         news_frame_phase <= 4'd0;
         news_line <= 12'd0;
@@ -618,21 +650,13 @@ always @(posedge clk_mem) begin
         steady <= 1'b0;
         pending <= 1'b0;
         bank_valid <= 2'b00;
-        tog_m1 <= 1'b0;
-        tog_m2 <= 1'b0;
         tog_seen <= 1'b0;
-        fin_m1 <= 10'd0;
-        fin_m2 <= 10'd0;
     end
     else begin
-        tog_m1 <= line_toggle;
-        tog_m2 <= tog_m1;
-        fin_m1 <= finished_line;
-        fin_m2 <= fin_m1;
         if (toggle_edge) begin
-            tog_seen <= tog_m2;
+            tog_seen <= completed_toggle;
             pending <= 1'b1;
-            pending_line <= fin_m2;
+            pending_line <= completed_line;
         end
         if (state == ST_IDLE)
             view_slot <= slot_m2;
@@ -733,6 +757,7 @@ always @(posedge clk_mem) begin
                     if (fill_xbr && pending_target == 10'd0)
                         view_xbr_frame_base <= xbr_frame_address(xbr_slot_mem);
                     art_line_off <= art_row_words;
+                    live_line_off <= live_row_words;
                     news_line <= news_use_incoming_row ?
                         {2'b00,incoming_news_row[9:0]} : news_scroll + {2'b00,art_row[9:0]};
                     news_line_bank <= art_frame[0] ^ news_use_old_bank;
@@ -757,7 +782,8 @@ always @(posedge clk_mem) begin
                                 news_scroll <= news_scroll + {10'd0,news_step};
                             end
                         end
-                    end else if (pending_target <= art_top && !art_m2[2] && !art_frame[2]) begin
+                    end else if (pending_target <= art_top && !(art_m2[4] || art_m2[2] ||
+                                 art_frame[4] || art_frame[2])) begin
                         art_frame <= art_m2;
                     end
                     bank_valid[pending_target[0]] <= 1'b0;
@@ -826,7 +852,7 @@ always @(posedge clk_mem) begin
                     if (recv_count == (fetch_len_q - 8'd1)) begin
                         if (drop_line || catchup)
                             state <= ST_IDLE;
-                        else if (glass && !fill_compact && !art_line && (span_idx == 0)) begin
+                        else if (glass && !fill_compact && !art_line && !live_glass && (span_idx == 0)) begin
                             zero_idx <= 8'd0;
                             state <= ST_ZERO;
                         end
@@ -850,6 +876,7 @@ always @(posedge clk_mem) begin
                         bank_line0 <= fill_line;
                     bank_valid[fill_line[0]] <= 1'b1;
                     bank_art[fill_line[0]] <= art_line;
+                    bank_live[fill_line[0]] <= live_glass;
                 end
                 state <= ST_IDLE;
             end
@@ -890,19 +917,14 @@ always @(posedge clk_vid) begin
     v_q <= v_d;
 end
 
-(* altera_attribute = "-name SYNCHRONIZER_IDENTIFICATION FORCED_IF_ASYNCHRONOUS" *)
-reg        loaded_m1 = 1'b0;
-reg        loaded_m2 = 1'b0;
-(* altera_attribute = "-name SYNCHRONIZER_IDENTIFICATION FORCED_IF_ASYNCHRONOUS" *)
-reg [1:0]  bv_m1 = 2'b00;
-reg [1:0]  bv_m2 = 2'b00;
-reg [1:0]  ba_m1 = 2'b00, ba_m2 = 2'b00;
-(* altera_attribute = "-name SYNCHRONIZER_IDENTIFICATION FORCED_IF_ASYNCHRONOUS" *)
-reg [9:0]  bl0_m1 = 10'd0;
-reg [9:0]  bl0_m2 = 10'd0;
-(* altera_attribute = "-name SYNCHRONIZER_IDENTIFICATION FORCED_IF_ASYNCHRONOUS" *)
-reg [9:0]  bl1_m1 = 10'd0;
-reg [9:0]  bl1_m2 = 10'd0;
+wire loaded_vid;
+wire [1:0] valid_vid, art_vid, live_vid;
+wire [9:0] line0_vid, line1_vid;
+// Publish the format and row identity together with each bank's validity.
+video_config_cdc #(.WIDTH(27)) scanline_banks (
+    .src_clk(clk_mem), .dst_clk(clk_vid),
+    .src_data({loaded, bank_valid, bank_art, bank_live, bank_line0, bank_line1}),
+    .dst_data({loaded_vid, valid_vid, art_vid, live_vid, line0_vid, line1_vid}));
 
 reg [1:0]  lane_q = 2'd0;
 reg [11:0] h_qq = 12'd0;
@@ -913,7 +935,7 @@ reg        vs_q = 1'b1;
 reg        de_q = 1'b0;
 reg        loaded_q = 1'b0;
 reg        valid_q = 1'b0;
-reg        line_art_q = 1'b0;
+reg        line_art_q = 1'b0, line_live_q = 1'b0;
 reg [9:0]  line_q = 10'd0;
 
 wire [11:0] active_width = xbr ? 12'd1024 : trinitron ? 12'd960 : compact ? 12'd832 : 12'd720;
@@ -931,17 +953,6 @@ retrotv_line_ram line_ram (
 );
 
 always @(posedge clk_vid) begin
-    loaded_m1 <= loaded;
-    loaded_m2 <= loaded_m1;
-    bv_m1 <= bank_valid;
-    bv_m2 <= bv_m1;
-    ba_m1 <= bank_art;
-    ba_m2 <= ba_m1;
-    bl0_m1 <= bank_line0;
-    bl0_m2 <= bl0_m1;
-    bl1_m1 <= bank_line1;
-    bl1_m2 <= bl1_m1;
-
     lane_q <= h_q[1:0];
     h_qq <= h_q;
     v_qq <= v_q;
@@ -949,10 +960,11 @@ always @(posedge clk_vid) begin
     hs_q <= hs_in;
     vs_q <= vs_in;
     de_q <= de_in;
-    loaded_q <= loaded_m2;
-    valid_q <= bv_m2[v_q[0]];
-    line_art_q <= ba_m2[v_q[0]];
-    line_q <= v_q[0] ? bl1_m2 : bl0_m2;
+    loaded_q <= loaded_vid;
+    valid_q <= valid_vid[v_q[0]];
+    line_art_q <= art_vid[v_q[0]];
+    line_live_q <= live_vid[v_q[0]];
+    line_q <= v_q[0] ? line1_vid : line0_vid;
 end
 
 wire [15:0] cab_pix =
@@ -982,7 +994,24 @@ wire [23:0] cabinet_rgb = {
     cab_pix[4:0],   3'b000
 };
 
-wire [23:0] rgb = loaded_q ? (show_cabinet ? cabinet_rgb : video_q) : 24'd0;
+wire legacy_pane = h_qq >= 12'd144 && h_qq < 12'd572 &&
+    v_qq >= 12'd15 && v_qq < 12'd394;
+wire show_live = loaded_q && valid_q && de_q && line_live_q &&
+    (v_qq[9:0] == line_q) && (compact ? compact_pane : legacy_pane);
+wire [11:0] live_left = xbr ? 12'd228 : trinitron ? 12'd196 : compact ? 12'd132 : 12'd144;
+wire [11:0] live_vid_top = xbr ? 12'd190 : compact ? 12'd128 : 12'd44;
+wire live_pixels = h_qq >= live_left && h_qq < live_left + 12'd568 &&
+    v_qq >= live_vid_top && v_qq < live_vid_top + 12'd320;
+wire [7:0] live_cb = lane_q[1] ? cab_word[47:40] : cab_word[15:8];
+wire [7:0] live_cr = lane_q[1] ? cab_word[63:56] : cab_word[31:24];
+wire [23:0] live_rgb;
+mpeg2_ycbcr_to_rgb_bt601 live_color (
+    .y(cab_pix[7:0]), .cb(live_cb), .cr(live_cr),
+    .r(live_rgb[23:16]), .g(live_rgb[15:8]), .b(live_rgb[7:0]));
+
+wire [23:0] rgb = !loaded_q ? 24'd0 :
+    show_live ? (live_pixels ? live_rgb : 24'd0) :
+    (show_cabinet ? cabinet_rgb : video_q);
 
 assign cabinets_ready = loaded_q;
 assign r_out = rgb[23:16];

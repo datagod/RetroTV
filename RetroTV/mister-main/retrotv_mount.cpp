@@ -30,6 +30,8 @@ namespace {
 constexpr char socket_path[] = "/tmp/retrotv-video.sock";
 constexpr char gallery_socket[] = "/tmp/retrotv-screenshots.sock";
 constexpr char slideshow_socket[] = "/tmp/retrotv-slideshow.sock";
+constexpr char terminal_socket[] = "/tmp/retrotv-terminal.sock";
+constexpr char track_list_socket[] = "/tmp/retrotv-track-list.sock";
 constexpr char scene_socket[] = "/tmp/retrotv-scenes.sock";
 constexpr char input_socket[] = "/tmp/retrotv-input.sock";
 constexpr char catalogue_file[] = "/tmp/retrotv-chans";
@@ -276,6 +278,23 @@ bool retrotv_keyboard(uint16_t key, int press)
         }
         return true;
     }
+    static std::bitset<KEY_MAX + 1> terminal_keys;
+    if (!press && key <= KEY_MAX && terminal_keys.test(key)) {
+        terminal_keys.reset(key);
+        return true;
+    }
+    if (press && !user_io_osd_is_visible() && key != KEY_F12 && key != KEY_MENU &&
+        (press == 1 || (key != KEY_ENTER && key != KEY_KPENTER && key != KEY_CAPSLOCK))) {
+        const auto mods = get_key_mod();
+        const char flags = ((mods & (LSHIFT | RSHIFT)) ? 1 : 0) |
+                           ((mods & (LCTRL | RCTRL)) ? 2 : 0) |
+                           ((mods & (LALT | RALT)) ? 4 : 0);
+        const char packet[] = {static_cast<char>(key & 255), static_cast<char>(key >> 8), flags};
+        if (send_control(packet, sizeof(packet), terminal_socket)) {
+            if (key <= KEY_MAX) terminal_keys.set(key);
+            return true;
+        }
+    }
     if (key == KEY_T && !user_io_osd_is_visible()) {
         if (press == 1) {
             send_media_key('c');
@@ -312,8 +331,16 @@ bool retrotv_keyboard(uint16_t key, int press)
         case KEY_N:
             send_media_key('c');
             return send_input("next");
-        case KEY_PAGEUP: return send_media_key('n') || send_media_key('n', slideshow_socket);
-        case KEY_PAGEDOWN: return send_media_key('p') || send_media_key('p', slideshow_socket);
+        case KEY_PAGEUP:
+            return send_media_key('p', track_list_socket) ||
+                   send_media_key('n') || send_media_key('n', slideshow_socket);
+        case KEY_PAGEDOWN:
+            return send_media_key('n', track_list_socket) ||
+                   send_media_key('p') || send_media_key('p', slideshow_socket);
+        case KEY_ENTER:
+        case KEY_KPENTER:
+            send_media_key('c');
+            return send_control("play", 4, track_list_socket);
         case KEY_D: return send_media_key('d');
         default: send_media_key('c'); return false;
     }

@@ -16,7 +16,8 @@ module media_progress_coordinates(
  wire [13:0] triple_width={2'b0,width}+({2'b0,width}<<1);
  wire [2:0] trial={remainder,division[13]};
  reg [12:0] phase_x=480,phase_y=480;
- wire [12:0] step=13'd480-{1'b0,extent};
+ // Compute the phase increments when the geometry is committed in blanking.
+ reg [12:0] step=0,double_step=-13'd480;
  wire [12:0] double_extent={extent,1'b0};
  assign inside_area=extent>=240 && x>=left && x<right && y>=top && y<bottom;
  always @(posedge clk)begin
@@ -33,6 +34,8 @@ module media_progress_coordinates(
    end
    3:begin
     extent<=next_extent;left<=(saved_width-division[11:0])>>1;
+    step<=13'd480-{1'b0,next_extent};
+    double_step<=13'd480-{next_extent,1'b0};
     right<=((saved_width-division[11:0])>>1)+division[11:0];
     top<=next_top;bottom<=next_top+next_extent;state<=0;
    end
@@ -40,13 +43,13 @@ module media_progress_coordinates(
   endcase
   if(!de)begin px<=0;phase_x<=480;end
   else if(x>=left && x<right)begin
-   if(phase_x>=double_extent)begin px<=px+12'd2;phase_x<=phase_x+step-{1'b0,extent};end
+   if(phase_x>=double_extent)begin px<=px+12'd2;phase_x<=phase_x+double_step;end
    else if(phase_x>={1'b0,extent})begin px<=px+1'b1;phase_x<=phase_x+step;end
    else phase_x<=phase_x+13'd480;
   end
   if(frame)begin py<=0;phase_y<=480;end
   else if(line_end && y>=top && y<bottom)begin
-   if(phase_y>=double_extent)begin py<=py+12'd2;phase_y<=phase_y+step-{1'b0,extent};end
+   if(phase_y>=double_extent)begin py<=py+12'd2;phase_y<=phase_y+double_step;end
    else if(phase_y>={1'b0,extent})begin py<=py+1'b1;phase_y<=phase_y+step;end
    else phase_y<=phase_y+13'd480;
   end

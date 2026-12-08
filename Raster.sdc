@@ -123,6 +123,9 @@ set_false_path -from [get_keepers {*video_config_cdc:*|held_data[*]}] -to [get_k
 set_false_path -to [get_keepers {*video_config_cdc:*|req_sync[0]}]
 set_false_path -to [get_keepers {*video_config_cdc:*|ack_sync[0]}]
 
+# RetroTV's asynchronous UI levels and banner event enter video synchronizers.
+set_false_path -to [get_keepers {*|hold_sync[0] *|glass_blank[0] *|splash_sync[0] *|aspect_sync[0] *|retrotv_channel_banner:*|tog1}]
+
 # Asynchronous VS levels enter system-clock edge detectors through three stages.
 set_false_path -to [get_keepers {*hdmi_vs_sys_sync[0]}]
 set_false_path -to [get_keepers {*core_vs_sys_sync[0]}]

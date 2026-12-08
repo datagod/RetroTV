@@ -33,7 +33,7 @@ Then use the new ZIP and follow the same steps.
 
 Create numbered folders in `/media/fat/games/RetroTV/channels/`. Use a
 folder name like `CH 1 - Cartoons`, with a unique channel number. The
-built-in channels use 0, 12–17, 20–22, and 50.
+built-in channels use 0, 12–17, 20–22, 24–25, and 50.
 
 - **Video.** Use progressive MPEG-2 Program Stream `.mpg` files with MP2
   audio. The standard picture is 720×480 at 29.97 fps. Files play directly,
@@ -44,8 +44,13 @@ built-in channels use 0, 12–17, 20–22, and 50.
   every 20 seconds. Use **Page Up** for the next image and **Page Down** for
   the previous image, including when the slideshow has music. A 720×480
   image fills the tube.
-- **Music.** Add MP3s to a picture folder to play music during the slideshow.
-  A music folder without pictures uses the included stock image.
+- **Music.** Add MP3 or Standard MIDI (`.mid` or `.midi`) files to a channel
+  folder. MIDI voices are synthesized live with an OPL3 FM patch bank. MP3
+  and MIDI tracks can share a playlist. Pictures play as a slideshow, with
+  the included stock image used for folders without pictures.
+- **FM MIDI track list.** Use the folder name `CH 23 - FM MIDI` to show
+  filenames in the tube. Move the highlight with **Page Up** and **Page Down**.
+  Press **Enter** to play the highlighted file from the beginning.
 
 Run **Scripts → Analyze RetroTV Channels** after adding, removing, or
 replacing media. The analyzer updates the channel list and duration
@@ -57,6 +62,63 @@ Press **F1** for the channel guide, which lists up to 14 channels per page.
 Type two digits to tune immediately,
 such as `00` for Test Cards or `02` for Channel 2. You can also highlight a
 channel with **Up** and **Down** and press **Enter**. **Esc** closes the guide.
+
+## Connect with Telnet
+
+Open **CH 24 - Telnet**, type a hostname or IP address, and press **Enter**.
+An address such as `bbs.example.org:2323` sets a custom port. The default
+port is 23. Use brackets for an IPv6 address with a port, such as
+`[2001:db8::1]:23`. The prompt also accepts `telnet://` addresses.
+
+Type `?` or `help` for the command list. Use **Up** and **Down** at the
+RetroTV prompt to recall previous commands. Type `history` to browse saved
+addresses, then select one with **Up** or **Down** and press **Enter** to
+reconnect. **Page Up** and **Page Down** move by a page. Successful
+connections are saved on the SD card in `games/RetroTV/telnet-history.json`.
+
+The terminal starts at 80 columns and 30 rows. Press **F3** at the
+address prompt to switch to 80×25 for a BBS that assumes a 25-row screen.
+Press **F2** at the prompt to switch between CP437 and UTF-8. **Ctrl+]**
+disconnects and returns to the prompt. **F1** opens the channel guide.
+Telnet sends keystrokes, including passwords, in plaintext.
+
+## Watch Multiplex.FM
+
+**CH 25 - Multiplex.FM** receives the station's current X broadcast.
+The MiSTer decodes the 568×320 feed and targets 30 fps in the standard
+cabinet view. Audio drives playback timing, and late video frames are
+skipped. Install an ARMv7 Linux FFmpeg build
+with the H.264 and AAC decoders at `/media/fat/linux/retrotv-ffmpeg`,
+or provide `ffmpeg` on the MiSTer's PATH. The
+[ARM hard-float static build](https://johnvansickle.com/ffmpeg/) is one
+option. Make the file executable on Linux if needed.
+
+The channel starts a few seconds behind the live edge and retries when
+the station drops or changes broadcasts. Video is buffered in RAM.
+
+## Listen to CineMood
+
+CH 26–30 play [CineMood](https://www.youtube.com/@CineMood777) mixes directly
+from YouTube. RetroTV displays each show's thumbnail and loops its audio
+while the channel stays tuned.
+
+1. Install the ARM FFmpeg used by CH 25.
+2. Extract the official [yt-dlp ARMv7 directory build](https://github.com/yt-dlp/yt-dlp/releases/latest)
+   (`yt-dlp_linux_armv7l.zip`) into `/media/fat/linux/yt/`, with the
+   `yt-dlp_linux_armv7l` executable and its `_internal` folder side by side.
+3. Copy the executable `node` from the
+   [Node.js 22 Linux ARMv7 release](https://nodejs.org/en/download/archive/v22)
+   into the same directory.
+4. On the MiSTer, run `python3 /media/fat/linux/setup_youtube_runtime.py`
+   to prepare the tools for the restricted playback account. Run it again
+   after replacing either executable or updating the MiSTer's Linux system.
+
+Allow about a minute for the MiSTer to resolve the YouTube stream when
+tuning in. The cover can appear before the audio starts.
+
+The MiSTer needs internet access to resolve the stream and retrieve the
+artwork whenever you tune in. Run **Analyze RetroTV Channels** after installing
+the channel folders.
 
 ## Add more test cards
 

@@ -84,7 +84,7 @@ has_images() {
 }
 
 process_channels() {
-    echo "Looking for images, music, videos, and news channels."
+    echo "Looking for images, music, videos, news, terminal, and live channels."
     read_folders
     failed=0
     found=0
@@ -96,6 +96,12 @@ process_channels() {
         if [ "$one" = "CH - 50 Screenshots" ]; then
             found=1
             result="Screenshots ready"
+        elif [ -f "$folder/.retrotv-live" ]; then
+            found=1
+            result="Live television ready"
+        elif [ -f "$folder/.retrotv-telnet" ]; then
+            found=1
+            result="Telnet ready"
         elif [ -f "$folder/.retrotv-news" ]; then
             found=1
             if [ "$(one_line "$folder/.retrotv-news")" = stats ]; then
@@ -107,7 +113,7 @@ process_channels() {
             else
                 result="News ready"
             fi
-        elif has_media "$folder" ! -name '.*' -iname '*.mp3'; then
+        elif has_media "$folder" ! -name '.*' \( -iname '*.mp3' -o -iname '*.mid' -o -iname '*.midi' \); then
             found=1
             echo "Indexing music $one"
             if python3 "$MUSIC" index "$folder"; then

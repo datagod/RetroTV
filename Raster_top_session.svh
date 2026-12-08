@@ -304,6 +304,8 @@ always @(posedge clk_sys) begin
   music_mode <= 1'b0;
   music_art_valid <= 1'b0;
   music_art_bank <= 1'b0;
+  live_art <= 1'b0;
+  live_art_bank_hi <= 1'b0;
   news_art <= 1'b0;
   key_tog <= ps2_key[10];
   channel_hold <= 1'b0;
@@ -447,9 +449,12 @@ always @(posedge clk_sys) begin
      join_cover <= 1'b0;
     end else if (music_mode && !channel_browsing && !accept_ch &&
                  (rx_byte == 8'hCC || rx_byte == 8'hCD ||
-                  rx_byte == 8'hD4 || rx_byte == 8'hD5)) begin
+                  rx_byte == 8'hD4 || rx_byte == 8'hD5 ||
+                  rx_byte == 8'hDC || rx_byte == 8'hDD || rx_byte == 8'hDE)) begin
      music_art_valid <= 1'b1;
      music_art_bank <= rx_byte[0];
+     live_art <= rx_byte == 8'hDC || rx_byte == 8'hDD || rx_byte == 8'hDE;
+     live_art_bank_hi <= rx_byte == 8'hDE;
      news_art <= rx_byte == 8'hD4 || rx_byte == 8'hD5;
      channel_hold <= 1'b0;
      channel_busy <= 1'b0;

@@ -22,6 +22,9 @@ import threading
 import time
 import traceback
 
+from retrotv_loading import INPUT_SOCKET, report as report_loading
+from retrotv_midi import AUDIO_SUFFIXES
+
 STATE = "/tmp/retrotv-broadcast"
 HEAD = 256 * 1024
 TAIL = 4 * 1024 * 1024
@@ -139,6 +142,8 @@ def duration_ms(path, size):
 
 INDEX = ".retrotv-times.json"
 NEWS_MARKER = ".retrotv-news"
+TELNET_MARKER = ".retrotv-telnet"
+LIVE_MARKER = ".retrotv-live"
 SCREENSHOT_CHANNEL = "CH - 50 Screenshots"
 TEST_CARD_CHANNEL = "CH 0 - Test Cards"
 LEGACY_TEST_CARD_CHANNEL = "CH 51 - Test Cards"
@@ -203,12 +208,14 @@ def migrate_test_cards(root):
 def list_channels(root):
     migrate_test_cards(root)
     for folder in channel_folders(root):
-        if folder.name in {SCREENSHOT_CHANNEL, TEST_CARD_CHANNEL} or (folder / NEWS_MARKER).is_file():
+        if (folder.name in {SCREENSHOT_CHANNEL, TEST_CARD_CHANNEL} or
+                any((folder / marker).is_file() for marker in (NEWS_MARKER, TELNET_MARKER, LIVE_MARKER))):
             print(folder.name)
             continue
         manifest = folder / "music.json"
         indexed_music = (manifest.is_file() and manifest.stat().st_size > 0 and
-                         any(not path.name.startswith(".") for path in media_files(folder, ".mp3")))
+                         any(not path.name.startswith(".") for suffix in AUDIO_SUFFIXES
+                             for path in media_files(folder, suffix)))
         images = any(path.suffix.casefold() in {".jpg", ".jpeg", ".png"} and path.is_file()
                      for path in folder.iterdir())
         if indexed_music or media_files(folder, ".mpg") or images:
@@ -391,7 +398,6 @@ def browse_channels(channels, current, key, tty_fd):
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png"}
 COMMAND_FIFO = Path("/dev/MiSTer_cmd")
 CHANNEL_LIST = Path("/tmp/retrotv-chans")
-INPUT_SOCKET = Path("/tmp/retrotv-input.sock")
 RESCAN = Path("/tmp/retrotv-rescan-mpg")
 ACTIVE = Path("/tmp/retrotv-active-mpg")
 ACTIVE_PID = Path("/tmp/retrotv-active-mpg-pid")
@@ -419,6 +425,10 @@ def prepare_channel(folder):
         return "screenshots", None
     if folder.name == TEST_CARD_CHANNEL:
         return "testcards", None
+    if (folder / LIVE_MARKER).is_file():
+        return "live", None
+    if (folder / TELNET_MARKER).is_file():
+        return "telnet", None
     if (folder / NEWS_MARKER).is_file():
         return "news", None
     clips = []
@@ -428,7 +438,7 @@ def prepare_channel(folder):
         suffix = path.suffix.casefold()
         if suffix == ".mpg" and "\r" not in path.name and "\n" not in path.name and path.is_file():
             clips.append(path)
-        elif suffix == ".mp3" and not path.name.startswith(".") and path.is_file():
+        elif suffix in AUDIO_SUFFIXES and not path.name.startswith(".") and path.is_file():
             music = True
         elif suffix in IMAGE_SUFFIXES and path.is_file():
             images = True
@@ -485,7 +495,7 @@ class ChannelPlayback:
             self.control_dir.cleanup()
             self.control_dir = None
 
-    def start_media(self, folder, kind, how, begin, duration=None):
+    def start_media(self, folder, kind, how, begin, duration=None, serial=None):
         if kind == "news":
             command = [sys.executable, "-u", str(NEWS_PROGRAM), str(folder)]
         else:
@@ -504,7 +514,9 @@ class ChannelPlayback:
         if not begin(b"\xcb"):
             self.stop()
             return False
-        self.process = subprocess.Popen(command, stdin=subprocess.DEVNULL)
+        env = None if serial is None else dict(os.environ, RETROTV_TUNE_SERIAL=str(serial),
+                                               RETROTV_TUNE_KIND=kind)
+        self.process = subprocess.Popen(command, stdin=subprocess.DEVNULL, env=env)
         for path in (ACTIVE, ACTIVE_PID):
             path.unlink(missing_ok=True)
         return True
@@ -518,9 +530,9 @@ class ChannelPlayback:
         print("mounted [%s] %s +%ds" % (clip.parent.name, clip.name, seconds), flush=True)
         return True
 
-    def start_break(self, channel, clip, duration_ms, begin):
+    def start_break(self, channel, clip, duration_ms, begin, serial=None):
         if self.start_media(self.controller.root / TEST_CARD_CHANNEL, "test-card", "", begin,
-                            duration_ms / 1000):
+                            duration_ms / 1000, serial):
             self.card_break = (channel, clip)
             print("Test-card break [%s] for %.2fs" % (channel, duration_ms / 1000), flush=True)
             return True
@@ -548,18 +560,21 @@ class ChannelPlayback:
                 break_ms = video_break_ms(clips)
                 clip, into = clock_position(clips, elapsed_ms, break_ms)
                 if clip is None:
-                    playing = self.start_break(channel, clips[0][0], break_ms - into, begin)
+                    playing = self.start_break(channel, clips[0][0], break_ms - into, begin, serial)
                 else:
                     playing = self.mount(clip, into, channel, begin,
                                          lambda frame: controller.send_current(serial, frame))
+                    if playing:
+                        report_loading("ready", serial)
             else:
-                playing = self.start_media(folder, kind, how, begin)
+                playing = self.start_media(folder, kind, how, begin, serial=serial)
             if playing:
                 atomic_text(controller.last, channel + "\n")
         except (OSError, ValueError, RuntimeError, CancelledError) as error:
             self.stop()
             print("Could not tune [%s]: %s" % (channel, error), flush=True)
             controller.send_current(serial, b"\xc4")
+            report_loading("ready", serial)
 
     def control_key(self, key, serial, eof=False):
         controller = self.controller
@@ -627,6 +642,7 @@ class ChannelPlayback:
                 return
             print("slideshow or music worker stopped", flush=True)
             self.controller.send_current(serial, b"\xc4")
+            report_loading("ready", serial)
 
 
 class ChannelListener:
@@ -649,6 +665,8 @@ class ChannelListener:
         self.closed = False
         self.labels = deque()
         self.visible_until = 0.0
+        self.loading_at = None
+        self.loading_second = 0
         self.settle_at = None
         self.prepared = None
         self.executor = ThreadPoolExecutor(max_workers=1)
@@ -663,6 +681,8 @@ class ChannelListener:
     def next_serial(self):
         with self.guard:
             self.serial += 1
+            self.loading_at = None
+            self.loading_second = 0
             return self.serial
 
     def send_current(self, serial, frame):
@@ -720,6 +740,29 @@ class ChannelListener:
             print("tune %s -> [%s] (label sent in %.1fms)" %
                   (action, name, (sent - pressed_at) * 1000), flush=True)
 
+    def show_loading(self, now):
+        if self.loading_at is None or self.settle_at is not None or self.labels:
+            return
+        elapsed = int(now - self.loading_at)
+        if elapsed > self.loading_second:
+            match = re.match(r"CH\s*-?\s*(\d+)", self.channel, re.I)
+            name = f"CH {match[1]}" if match else self.channel[:16]
+            minutes, seconds = divmod(elapsed, 60)
+            self.send_current(self.serial, preview_frame(f"{name} LOADING {minutes:02}:{seconds:02}"))
+            self.loading_second = elapsed
+
+    def playback_status(self, command, now):
+        fields = command.split()
+        if len(fields) != 3 or fields[1] != str(self.serial).encode("ascii"):
+            return
+        if fields[2] == b"loading" and self.loading_at is None:
+            self.loading_at = now
+        elif fields[2] == b"ready":
+            self.loading_at = None
+            if self.loading_second:
+                self.send_current(self.serial, preview_frame(""))
+                self.loading_second = 0
+
     def preview(self, key, now):
         if not self.channels:
             self.refresh_channels()
@@ -736,6 +779,7 @@ class ChannelListener:
     def select_channel(self, name, key, now):
         self.start_at = None
         self.next_serial()
+        self.loading_at = now
         self.channel = name
         self.labels.append((key, self.channel, now))
         self.show_label(now)
@@ -747,7 +791,9 @@ class ChannelListener:
         self.settle_at = now + CHANNEL_SETTLE_SECONDS
 
     def handle_input(self, command, now):
-        if command.startswith(b"tune "):
+        if command.startswith(b"status "):
+            self.playback_status(command, now)
+        elif command.startswith(b"tune "):
             self.refresh_channels()
             name = os.fsdecode(command[5:])
             if name in self.channels:
@@ -778,7 +824,9 @@ class ChannelListener:
                     self.channel = rescan
                     self.start_at = None
                     print("rescan [%s]" % rescan, flush=True)
-                    self.submit_playback(self.playback.tune, rescan, "elapsed", self.next_serial())
+                    serial = self.next_serial()
+                    self.loading_at = now
+                    self.submit_playback(self.playback.tune, rescan, "elapsed", serial)
         except OSError as error:
             print("Could not read channel refresh: %s" % error, flush=True)
         if self.start_at is not None and now >= self.start_at:
@@ -788,8 +836,10 @@ class ChannelListener:
                 resume = self.startup == "resume" and self.channel in self.channels
                 self.channel = self.channel if resume else random.choice(self.channels)
                 print("greet [%s]" % self.channel, flush=True)
+                serial = self.next_serial()
+                self.loading_at = now
                 self.submit_playback(self.playback.tune, self.channel,
-                                     "elapsed" if resume else "random", self.next_serial())
+                                     "elapsed" if resume else "random", serial)
         if self.health_check is None or self.health_check.done():
             self.health_check = self.submit_playback(self.playback.check, self.serial)
 
@@ -853,6 +903,7 @@ class ChannelListener:
                     self.housekeeping(now)
                     housekeeping_at = now + .2
                 self.tune_due(now)
+                self.show_loading(now)
         finally:
             controls.close()
             scene_stop.set()

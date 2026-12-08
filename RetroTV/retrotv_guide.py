@@ -86,6 +86,13 @@ def channel_rows(folder, elapsed, now, engine, normalize):
         return ["Broadcast test cards", "Images change every 20 seconds while tuned"]
     if kind == "screenshots":
         return ["Screenshots taken with Print Screen"]
+    if kind == "live":
+        marker = (folder / engine["LIVE_MARKER"]).read_text(encoding="utf-8").strip()
+        if marker.startswith("youtube:"):
+            return ["CineMood radio", "YouTube audio with cover art"]
+        return ["Multiplex.FM live television"]
+    if kind == "telnet":
+        return ["Interactive Telnet terminal", "Type a host and optional port to connect"]
     marker = (folder/engine["NEWS_MARKER"]).read_text(encoding="utf-8").strip().casefold()
     return [CARD_BY_MODE.get(marker, "World news headlines")]
 

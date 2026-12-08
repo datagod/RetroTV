@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Show folder slideshows, with optional MP3s on the broadcast clock."""
+"""Show folder slideshows, with optional MP3 or FM MIDI on the broadcast clock."""
 
 import argparse
 import contextlib
@@ -15,15 +15,20 @@ import subprocess
 import tempfile
 import sys
 import time
+import unicodedata
 from pathlib import Path
 
+from retrotv_loading import artwork_ready, report as report_loading
 from retrotv_artwork import Artwork, GLASS_HEIGHT, GLASS_WIDTH, IMAGE_SUFFIXES
-from retrotv_screenshots import SLIDESHOW_CONTROL, open_image_controls
+from retrotv_midi import AUDIO_SUFFIXES, MIDI_SUFFIXES, probe as probe_midi
+from retrotv_screenshots import FONT, SLIDESHOW_CONTROL, open_image_controls
 from retrotv_scenes import ARCADE_CABINETS, CLASSIC_ARCADE_CABINETS, GAME_CABINETS
 
 
 STOCK_IMAGE = Path(__file__).resolve().parent / "assets" / "music-stock.png"
 STOCK_TEST_CARD = STOCK_IMAGE.with_name("test-card-stock.png")
+TRACK_LIST_CHANNEL = "CH 23 - FM MIDI"
+TRACK_LIST_CONTROL = Path("/tmp/retrotv-track-list.sock")
 
 
 def probe_ffmpeg(path):
@@ -87,20 +92,21 @@ def probe_mpg123(path):
 
 
 def index_tracks(folder):
-    probe = probe_ffmpeg if shutil.which("ffprobe") else probe_mpg123
+    probe_mp3 = probe_ffmpeg if shutil.which("ffprobe") else probe_mpg123
     files = sorted(folder.iterdir(), key=lambda path: (path.name.casefold(), path.name))
 
     tracks = []
     for path in files:
-        if path.name.startswith(".") or path.suffix.casefold() != ".mp3" or not path.is_file():
+        suffix = path.suffix.casefold()
+        if path.name.startswith(".") or suffix not in AUDIO_SUFFIXES or not path.is_file():
             continue
-        duration_ms = probe(path)
+        duration_ms = probe_midi(path) if suffix in MIDI_SUFFIXES else probe_mp3(path)
         if duration_ms <= 0:
             raise ValueError("%s has no playable duration" % path.name)
         tracks.append(dict(audio=path.name, duration_ms=duration_ms))
 
     if not tracks:
-        raise ValueError("No MP3 files in %s" % folder)
+        raise ValueError("No MP3 or MIDI files in %s" % folder)
     return tracks
 
 
@@ -300,10 +306,111 @@ class Slideshow:
         self.deadline = self.last_display + SLIDE_SECONDS if len(self.images) > 1 else None
 
 
-class MpgPlayer:
-    def __init__(self):
+class TrackList:
+    def __init__(self, tracks, layouts, publish):
+        self.names = [self.display_name(track["audio"]) for track in tracks]
+        self.layouts = layouts
+        self.publish = publish
+        self.font = tuple(int(line, 2) for line in FONT.read_text(encoding="ascii").splitlines()
+                          if line.strip() and not line.startswith("//"))
+        self.cursor = None
+        self.playing = None
+        self.choice = None
+
+    @staticmethod
+    def display_name(name):
+        # The shared bitmap font uses ASCII. Keep accented letters legible and
+        # show a replacement character for text outside its character set.
+        name = "".join(char for char in unicodedata.normalize("NFKD", name)
+                       if not unicodedata.combining(char))
+        return "".join(char if 32 <= ord(char) < 127 else "?" for char in name)
+
+    def keys(self, port):
+        old_cursor = self.cursor
+        while True:
+            try:
+                command = port.recv(8)
+            except BlockingIOError:
+                break
+            if command == b"p":
+                self.cursor = max(0, self.cursor - 1)
+            elif command == b"n":
+                self.cursor = min(len(self.names) - 1, self.cursor + 1)
+            elif command == b"play":
+                self.choice = self.cursor
+        if self.cursor != old_cursor:
+            self.paint()
+
+    def on_track(self, index):
+        if self.cursor == self.playing:
+            self.cursor = index
+        self.playing = index
+        self.paint()
+
+    def paint(self):
+        self.publish(self.render(width, height) for width, height in self.layouts)
+
+    def render(self, width, height):
+        scale = 2 if width >= 640 else 1
+        margin = 13 * scale
+        stride = width * 2
+        columns = (width - 2 * margin) // (6 * scale)
+        background = b"\x44\x84"
+        highlight = b"\x0e\x91"
+        panel = b"\xa8\x88"
+        text_color = b"\x9e\xf7"
+        muted = b"\x38\xd7"
+        cyan = b"\x5f\xc7"
+        frame = bytearray(background * width * height)
+
+        def fill(top, bottom, color):
+            frame[top * stride:bottom * stride] = color * width * (bottom - top)
+
+        def text(top, label, ink, paper):
+            if len(label) > columns:
+                label = label[:columns - 3] + "..."
+            for y in range(7):
+                row = b"".join(
+                    (b"".join((ink if self.font[ord(char) * 8 + y] & (16 >> column)
+                               else paper) * scale for column in range(5)) + paper * scale)
+                    for char in label
+                )
+                for replica in range(scale):
+                    start = (top + y * scale + replica) * stride + 2 * margin
+                    frame[start:start + len(row)] = row
+
+        footer = height - 15 * scale
+        top = 37 * scale
+        step = 11 * scale
+        page_size = (footer - top - 4 * scale) // step
+        page_start = self.cursor // page_size * page_size
+        page_end = min(len(self.names), page_start + page_size)
+
+        fill(0, 30 * scale, panel)
+        text(7 * scale, "FM MIDI", cyan, panel)
+        text(19 * scale, "Playing: " + self.names[self.playing], text_color, panel)
+        for index in range(page_start, page_end):
+            y = top + (index - page_start) * step
+            paper = highlight if index == self.cursor else background
+            if index == self.cursor:
+                fill(y - scale, y + 8 * scale, paper)
+            marker = "> " if index == self.playing else "  "
+            text(y, marker + self.names[index], cyan if index == self.playing else text_color, paper)
+
+        fill(footer, height, panel)
+        controls = "PGUP / PGDN: SELECT   ENTER: PLAY"
+        position = f"{self.cursor + 1}/{len(self.names)}"
+        text(footer + 4 * scale, controls.ljust(columns - len(position)) + position, muted, panel)
+        return frame
+
+
+class MusicPlayer:
+    def __init__(self, midi):
+        self.midi = midi
+        command = ([sys.executable, str(Path(__file__).with_name("retrotv_midi.py"))] if midi
+                   else ["mpg123", "-R", "-o", "alsa"])
         self.process = subprocess.Popen(
-            ["mpg123", "-R", "-o", "alsa"],
+            command,
             stdin=subprocess.PIPE, stdout=subprocess.PIPE,
         )
         self.events = selectors.DefaultSelector()
@@ -312,6 +419,7 @@ class MpgPlayer:
         self.control_output = b""
         self.controls = []
         self.slideshow = None
+        self.track_list = None
         self.paused = False
         self.muted = False
 
@@ -324,10 +432,13 @@ class MpgPlayer:
             if key.data == "slideshow":
                 self.slideshow.key(key.fileobj.recv(8))
                 continue
+            if key.data == "track-list":
+                self.track_list.keys(key.fileobj)
+                continue
             data = os.read(key.fd, 65536)
             if key.data == "player":
                 if not data:
-                    raise RuntimeError("mpg123 closed its control stream")
+                    raise RuntimeError("Music player closed its control stream")
                 messages = (self.player_output + data).split(b"\n")
                 self.player_output = messages.pop()
                 for message in messages:
@@ -345,14 +456,17 @@ class MpgPlayer:
         while time.monotonic() < deadline:
             if any(message.startswith(expected) for message in list(self.events_for(max(0, deadline - time.monotonic())))):
                 return
-        raise RuntimeError("mpg123 did not reply to %s" % os.fsdecode(expected))
+        raise RuntimeError("Music player did not reply to %s" % os.fsdecode(expected))
 
     def queue(self, path, offset_ms):
         if "\n" in str(path) or "\r" in str(path):
             raise ValueError("Track path contains a line break")
         self.send("LOADPAUSED " + str(path.resolve()))
         self.wait_for(b"@P 1")
-        if offset_ms >= 1000:
+        if self.midi and offset_ms > 0:
+            self.send("JUMP %.3fs" % (offset_ms / 1000))
+            self.wait_for(b"@J ")
+        elif not self.midi and offset_ms >= 1000:
             self.send("JUMP %ds" % (offset_ms // 1000))
             self.wait_for(b"@J ")
 
@@ -360,25 +474,31 @@ class MpgPlayer:
         self.muted = message == b"mute"
         self.send("VOLUME %d" % (0 if self.muted else 100))
 
-    def play_until_next(self, duration_ms, slideshow):
+    def play_until_next(self, duration_ms, track_index):
+        slideshow = self.slideshow
         list(self.events_for(0))
         for message in self.controls:
             if message in (b"mute", b"unmute"):
                 self.set_mute(message)
         self.controls = [message for message in self.controls if message not in (b"mute", b"unmute")]
         self.send("PAUSE")
+        report_loading("ready")
         self.paused = False
         deadline = time.monotonic() + duration_ms / 1000 + 2
         remaining = 0.0
         while True:
             now = time.monotonic()
             timeout = None if self.paused else max(0, deadline - now)
-            if slideshow.deadline is not None:
+            if slideshow is not None and slideshow.deadline is not None:
                 slide_timeout = max(0, slideshow.deadline - now)
                 timeout = slide_timeout if timeout is None else min(timeout, slide_timeout)
             messages = list(self.events_for(0 if self.controls else timeout))
             messages.extend(self.controls)
             self.controls.clear()
+            if self.track_list is not None and self.track_list.choice is not None:
+                choice, self.track_list.choice = self.track_list.choice, None
+                self.controls.extend(message for message in messages if message in (b"mute", b"unmute"))
+                return choice - track_index
             for message in messages:
                 if message == b"@P 0" or message == b"next":
                     return 1
@@ -393,7 +513,8 @@ class MpgPlayer:
                     self.paused = not self.paused
                 if message in (b"mute", b"unmute"):
                     self.set_mute(message)
-            slideshow.show_due()
+            if slideshow is not None:
+                slideshow.show_due()
             if not self.paused and time.monotonic() >= deadline:
                 print("Music track exceeded its indexed duration", file=sys.stderr, flush=True)
                 return 1
@@ -414,6 +535,8 @@ class MpgPlayer:
 def notify_core(tty, code):
     with tty.open("ab", buffering=0) as port:
         port.write(bytes((code,)))
+    if code in (0xCC, 0xCD):
+        artwork_ready()
 
 
 def open_art_buffers(stack, folder):
@@ -467,28 +590,39 @@ def play_test_card(args):
         time.sleep(args.seconds)
 
 
+def open_art_display(stack, args, *, partial=False):
+    slots, native_slots = open_art_buffers(stack, args.folder)
+    layouts = [(GLASS_WIDTH, GLASS_HEIGHT), *(size for _, size in native_slots)]
+    banks = [(slots, ART_STRIDE), *((slot, COMPACT_SLOT_BYTES) for slot, _ in native_slots)]
+    bank = 0
+    last_display = 0.0
+
+    def publish(frames):
+        nonlocal bank, last_display
+        updates = tuple(frames(bank)) if partial else tuple(((0, frame),) for frame in frames)
+        time.sleep(max(0, last_display + ART_BANK_SETTLE - time.monotonic()))
+        for (slot, stride), regions in zip(banks, updates):
+            for offset, pixels in regions:
+                start = bank * stride + offset
+                slot[start:start + len(pixels)] = pixels
+        notify_core(args.tty, 0xCC + bank)
+        bank ^= 1
+        last_display = time.monotonic()
+
+    return layouts, publish
+
+
 def play_screenshots(args):
     from retrotv_screenshots import Gallery
 
     artwork = Artwork()
     with contextlib.ExitStack() as stack:
-        slots, native_slots = open_art_buffers(stack, args.folder)
-        layouts = [(GLASS_WIDTH, GLASS_HEIGHT), *(size for _, size in native_slots)]
-        banks = [(slots, ART_STRIDE), *((slot, COMPACT_SLOT_BYTES) for slot, _ in native_slots)]
-        bank = 0
+        layouts, publish = open_art_display(stack, args)
 
         def load(path):
             return (artwork.pixels(path, upscale=False), *(
                 artwork.pixels(path, *size, pixel_aspect=1, upscale=False)
-                for _, size in native_slots))
-
-        def publish(frames):
-            nonlocal bank
-            for (slot, stride), frame in zip(banks, frames):
-                start = bank * stride
-                slot[start:start + len(frame)] = frame
-            notify_core(args.tty, 0xCC + bank)
-            bank ^= 1
+                for size in layouts[1:]))
 
         Gallery(args.folder, layouts, load, publish).run()
 
@@ -496,27 +630,53 @@ def play_screenshots(args):
 def play_channel(args, tracks, elapsed_ms):
     selected = select_track(tracks, elapsed_ms, args.random)
     track_index, offset_ms = selected["index"], selected["offset_ms"]
-    player = MpgPlayer()
+    player = None
     try:
         with contextlib.ExitStack() as stack:
             control = os.open(args.control, os.O_RDWR | os.O_NONBLOCK)
             stack.callback(os.close, control)
-            player.events.register(control, selectors.EVENT_READ, "control")
-            port = stack.enter_context(open_image_controls(SLIDESHOW_CONTROL))
-            slideshow = open_slideshow(stack, args)
-            player.slideshow = slideshow
-            player.events.register(port, selectors.EVENT_READ, "slideshow")
+            track_list = slideshow = None
+            if args.folder.name == TRACK_LIST_CHANNEL:
+                port = stack.enter_context(open_image_controls(TRACK_LIST_CONTROL))
+                port.setblocking(False)
+                layouts, publish = open_art_display(stack, args)
+                track_list = TrackList(tracks, layouts, publish)
+                track_list.on_track(track_index)
+                display_event = "track-list"
+            else:
+                port = stack.enter_context(open_image_controls(SLIDESHOW_CONTROL))
+                slideshow = open_slideshow(stack, args)
+                display_event = "slideshow"
             while True:
                 track = tracks[track_index]
-                player.queue(args.folder / track["audio"], offset_ms)
+                path = args.folder / track["audio"]
+                midi = path.suffix.casefold() in MIDI_SUFFIXES
+                if player is None or player.midi != midi:
+                    previous, player = player, None
+                    if previous is not None:
+                        previous.close()
+                    player = MusicPlayer(midi)
+                    player.slideshow = slideshow
+                    player.track_list = track_list
+                    player.events.register(control, selectors.EVENT_READ, "control")
+                    player.events.register(port, selectors.EVENT_READ, display_event)
+                    if previous is not None:
+                        player.controls.extend(previous.controls)
+                        player.control_output = previous.control_output
+                        if previous.muted:
+                            player.controls.insert(0, b"mute")
+                player.queue(path, offset_ms)
+                if track_list is not None and track_list.playing != track_index:
+                    track_list.on_track(track_index)
                 print("Music %s +%dms" % (track["audio"], offset_ms), flush=True)
-                step = player.play_until_next(track["duration_ms"] - offset_ms, slideshow)
+                step = player.play_until_next(track["duration_ms"] - offset_ms, track_index)
                 player.send("STOP")
                 player.wait_for(b"@P 0")
                 track_index = (track_index + step) % len(tracks)
                 offset_ms = 0
     finally:
-        player.close()
+        if player is not None:
+            player.close()
 
 
 def stop_worker(_signum, _frame):
@@ -553,6 +713,12 @@ def main():
     shots = commands.add_parser("screenshots", help="View and manage RetroTV screenshots")
     shots.add_argument("folder", type=Path)
     shots.add_argument("--tty", type=Path, default=Path("/dev/ttyS1"))
+    live = commands.add_parser("live", help="Play a streaming channel")
+    live.add_argument("folder", type=Path)
+    live.add_argument("--tty", type=Path, default=Path("/dev/ttyS1"))
+    terminal = commands.add_parser("telnet", help="Open the interactive Telnet channel")
+    terminal.add_argument("folder", type=Path)
+    terminal.add_argument("--tty", type=Path, default=Path("/dev/ttyS1"))
     play = commands.add_parser("play", help="Play an indexed music channel on MiSTer")
     play.add_argument("folder", type=Path)
     play.add_argument("--control", type=Path, required=True)
@@ -572,6 +738,29 @@ def main():
             return 0
         if args.command == "load-cabinets":
             load_compact_cabinets(args.folder, args.tty)
+            return 0
+        if args.command == "live":
+            from retrotv_live import LiveFrames, play as play_live
+
+            marker = (args.folder / ".retrotv-live").read_text(encoding="utf-8").strip()
+            signal.signal(signal.SIGTERM, stop_worker)
+            with contextlib.ExitStack() as stack:
+                layouts, publish = open_art_display(stack, args, partial=True)
+                live_frames = None if os.environ.get("RETROTV_LIVE_RGB") == "1" else LiveFrames(stack, args.tty)
+                if marker.startswith("youtube:"):
+                    from retrotv_youtube import play as play_youtube
+
+                    play_youtube(marker.removeprefix("youtube:"), layouts, publish, live_frames)
+                else:
+                    play_live(layouts, publish, live_frames)
+            return 0
+        if args.command == "telnet":
+            from retrotv_telnet import play as play_terminal
+
+            signal.signal(signal.SIGTERM, stop_worker)
+            with contextlib.ExitStack() as stack:
+                layouts, publish = open_art_display(stack, args, partial=True)
+                play_terminal(layouts, publish, ART_BANK_SETTLE, args.folder)
             return 0
         if args.command in {"slideshow", "screenshots", "testcards", "test-card"}:
             signal.signal(signal.SIGTERM, stop_worker)

@@ -24,6 +24,8 @@ import unicodedata
 import urllib.request
 import xml.etree.ElementTree as ET
 
+from retrotv_loading import artwork_ready
+
 FEEDS = {
     "BBC NEWS": "https://feeds.bbci.co.uk/news/world/rss.xml",
     "NPR": "https://feeds.npr.org/1004/rss.xml",
@@ -522,6 +524,7 @@ def publish(memory, tty, renderer, bulletin, bank, stock=False, offline=False, w
         memory[start:start + PAGE_BYTES] = page
     with tty.open("ab", buffering=0) as port:
         port.write(bytes([0xD4 + bank]))
+    artwork_ready()
     panel = "weather" if weather else panel
     kind = {"guide": "Program guide", "weather": "Weather", "space": "Space Desk",
             "stats": "MiSTer Stats"}.get(panel, "News")
