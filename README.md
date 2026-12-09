@@ -9,7 +9,9 @@ directly. A channel with multiple videos shows a random test card for
 20 seconds after the last video, then starts again.
 
 [Download RetroTV for MiSTer](https://github.com/datagod/RetroTV/releases/latest) ·
-[Installation and setup](INSTALL.md)
+[Installation and setup](INSTALL.md) ·
+[Artwork ZIP](https://github.com/datagod/RetroTV/releases/download/retrotv-media-2026-12-08/RetroTV-Artwork.zip) ·
+[Five-minute Fireplace clip](https://github.com/datagod/RetroTV/releases/download/retrotv-media-2026-12-08/RetroTV-Fireplace.mpg)
 
 On 1080p HDMI, RetroTV opens on a late-1980s Trinitron XBR-inspired set.
 The tube opening displays a 720×480 picture pixel-for-pixel. Up and Down
@@ -29,7 +31,10 @@ channel is ready and resets when you tune to another channel.
 
 Drop JPEG or PNG images into `games/RetroTV/backgrounds` on the MiSTer
 SD card. Use a 1920×1080 image for a full-screen fit. Other 16:9 sizes also
-fill the screen. Shift + Up / Down cycles through your images.
+fill the screen. Shift + Up / Down cycles through your images. The artwork
+ZIP includes all 29 cabinet PNGs, all 22 background JPEGs, and the
+matching files RetroTV loads on the MiSTer.
+[Cabinet PNGs](RetroTV/cabinets) · [Background JPEGs](RetroTV/backgrounds)
 
 ![RetroTV Moon channel on the Sony Trinitron XBR cabinet](docs/images/retrotv-moon-xbr.png)
 
@@ -90,12 +95,11 @@ restarted.
 | Channel | What it shows |
 | --- | --- |
 | 23 · FM MIDI | Compact track list for your own MIDI or MP3 files. [Channel setup](INSTALL.md#add-your-own-channels) |
-| 52 · Fireplace | A five-minute excerpt of a crackling wood fire from Berkeley Community Media. [Original footage, license, and credits](RetroTV/FIREPLACE.md) |
+| 52 · Fireplace | A five-minute excerpt of a crackling wood fire from Berkeley Community Media. [Download the clip](https://github.com/datagod/RetroTV/releases/download/retrotv-media-2026-12-08/RetroTV-Fireplace.mpg) · [Credits](RetroTV/FIREPLACE.md) |
 
-To add Fireplace, put a RetroTV-compatible `.mpg` file in
-`CH 52 - Fireplace` under your RetroTV channels directory and run
-**Analyze RetroTV Channels**. See the [channel setup instructions](INSTALL.md#add-your-own-channels)
-for the video format and folder location.
+To add the fireplace clip, copy it to `games/RetroTV/channels/CH 52 - Fireplace/`
+on your MiSTer SD card and run **Analyze RetroTV Channels**. See the
+[media setup instructions](INSTALL.md#add-the-fireplace-and-artwork) for the artwork pack.
 
 ## Building
 

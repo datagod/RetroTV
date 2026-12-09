@@ -174,6 +174,16 @@ once every 24 hours while the MiSTer is on, regardless of the selected
 channel. The SD card keeps the last bulletin available offline. CH 22
 labels recently accepted scores and Submission Watch stories separately.
 
+## Add the Fireplace and artwork
+
+Copy the five-minute fireplace clip to
+`/media/fat/games/RetroTV/channels/CH 52 - Fireplace/` and run
+**Analyze RetroTV Channels**. [Download the Fireplace clip](https://github.com/datagod/RetroTV/releases/download/retrotv-media-2026-12-08/RetroTV-Fireplace.mpg).
+
+The artwork ZIP includes the cabinet and background JPEGs under `artwork/`.
+To install the prebuilt artwork on a compatible RetroTV build, merge the
+ZIP's `games/` folder into the root of the SD card. [Download the artwork ZIP](https://github.com/datagod/RetroTV/releases/download/retrotv-media-2026-12-08/RetroTV-Artwork.zip).
+
 ## Add your own backgrounds
 
 Copy JPEG (`.jpg` or `.jpeg`) or PNG (`.png`) images to

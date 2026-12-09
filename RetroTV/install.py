@@ -10,6 +10,7 @@ import tempfile
 
 PAYLOAD = Path(__file__).resolve().parent / "payload"
 CARD = Path("/media/fat")
+FIREPLACE_CHANNEL = Path("games/RetroTV/channels/CH 52 - Fireplace")
 MAIN = b"main=linux/retrotv-main"
 START_COMMAND = b"nohup /bin/sh /media/fat/linux/retrotv-menu.sh >/dev/null 2>&1 &"
 
@@ -77,11 +78,16 @@ def install(card, payload):
         raise ValueError("MiSTer executable missing from " + str(card))
     if not (payload / "_Other/.retrotv/RetroTV.rbf").is_file():
         raise ValueError("Extract the entire RetroTV release before installing.")
+    fireplace = card / FIREPLACE_CHANNEL
+    has_fireplace = any(path.is_file() and path.suffix.casefold() == ".mpg"
+                        for path in fireplace.glob("*"))
     for source in sorted(payload.rglob("*")):
         if not source.is_file():
             continue
         relative = source.relative_to(payload)
         target = card / relative
+        if relative.parent == FIREPLACE_CHANNEL and has_fireplace:
+            continue
         if source.name == ".retrotv-news" and target.exists():
             continue
         executable = source.suffix == ".sh" or source.name == "retrotv-main"

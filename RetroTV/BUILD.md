@@ -39,6 +39,9 @@ python3 RetroTV/package_release.py output_files/Raster.rbf /path/to/Main_MiSTer/
 ```
 
 The packager uses an explicit list of program files and artwork assets.
+To bundle CH 52 with its credits, download the licensed clip and pass
+`--fireplace /path/to/RetroTV-Fireplace.mpg` when packaging.
+[Download the Fireplace clip](https://github.com/datagod/RetroTV/releases/download/retrotv-media-2026-12-08/RetroTV-Fireplace.mpg).
 The release also supplies the patched MiSTer Main tree, including its
 Makefile and license, and GitHub's tagged RetroTV source archive.
 

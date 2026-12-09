@@ -7,7 +7,9 @@ Media's Internet Archive collection. The original is licensed under
 · [Berkeley Community Media collection](https://archive.org/details/berkeleycommunitymedia)
 
 For RetroTV, the first five minutes were trimmed from the original recording.
-The picture was deinterlaced and encoded as progressive 720×480 MPEG-2 at
-29.97 fps. The original audio was re-encoded as stereo MP2. The resulting
-`betv-16515bcm-fireplace-5min-RetroTV.mpg` is available under the same
+The picture was deinterlaced, fitted into a square-pixel 720×480 frame,
+and encoded as progressive MPEG-2 at 29.97 fps. The original audio was
+re-encoded as stereo MP2. The resulting `RetroTV-Fireplace.mpg` is
+available under the same
 [CC BY-SA 3.0 license](https://creativecommons.org/licenses/by-sa/3.0/).
+[Download the five-minute RetroTV clip](https://github.com/datagod/RetroTV/releases/download/retrotv-media-2026-12-08/RetroTV-Fireplace.mpg).

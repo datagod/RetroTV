@@ -5,6 +5,7 @@ import argparse
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
+from install import FIREPLACE_CHANNEL
 from retrotv_scenes import BACKGROUNDS, CABINETS, COMPACT_CABINETS
 
 HERE = Path(__file__).resolve().parent
@@ -21,7 +22,7 @@ WORKERS = (
 )
 
 
-def package(rbf, main, ca, archive, midi_dir=None):
+def package(rbf, main, ca, archive, midi_dir=None, fireplace=None):
     files = [
         (HERE / "install.py", "install.py"),
         (ROOT / "INSTALL.md", "INSTALL.md"),
@@ -43,6 +44,10 @@ def package(rbf, main, ca, archive, midi_dir=None):
         midi_source = "libadlmidi-1.6.2.1.tar.gz"
         files += [(midi_dir / "libADLMIDI.so", "payload/linux/libADLMIDI.so"),
                   (midi_dir / midi_source, "sources/" + midi_source)]
+    if fireplace is not None:
+        destination = "payload/" + FIREPLACE_CHANNEL.as_posix()
+        files += [(fireplace, destination + "/RetroTV-Fireplace.mpg"),
+                  (HERE / "FIREPLACE.md", destination + "/SOURCES.md")]
     for name in COMPACT_CABINETS:
         frame = "compact/" + name + ".raw"
         files.append((HERE / frame, "payload/games/RetroTV/" + frame))
@@ -69,5 +74,6 @@ if __name__ == "__main__":
     for name in ("rbf", "main", "ca", "archive"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--midi-dir", type=Path, help="output of build_midi_library.sh")
+    parser.add_argument("--fireplace", type=Path, help="five-minute RetroTV Fireplace MPG")
     args = parser.parse_args()
-    package(args.rbf, args.main, args.ca, args.archive, args.midi_dir)
+    package(args.rbf, args.main, args.ca, args.archive, args.midi_dir, args.fireplace)
