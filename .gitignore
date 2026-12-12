@@ -42,3 +42,13 @@ RetroTV/channels/**
 !RetroTV/channels/*/.retrotv-news
 !RetroTV/channels/*/.retrotv-telnet
 !RetroTV/channels/*/.retrotv-live
+!RetroTV/channels/CH 31 - Christmas/01 Christmas Village.jpg
+!RetroTV/channels/CH 31 - Christmas/[0-9][0-9] NYPL [0-9][0-9][0-9][0-9][0-9][0-9][0-9].jpg
+!RetroTV/channels/CH 31 - Christmas/POSTCARDS.md
+!RetroTV/channels/CH 31 - Christmas/music.json
+!RetroTV/channels/CH 31 - Christmas/SOURCES.md
+!RetroTV/channels/CH 31 - Christmas/[0-9][0-9] *.mp3
+!RetroTV/channels/CH 32 - The Swing Lounge/music.json
+!RetroTV/channels/CH 32 - The Swing Lounge/SOURCES.md
+!RetroTV/channels/CH 32 - The Swing Lounge/[0-9][0-9] Gottlieb.jpg
+!RetroTV/channels/CH 32 - The Swing Lounge/[0-9][0-9] *.mp3

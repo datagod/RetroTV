@@ -13,6 +13,8 @@
 - The Moon channel uses [Astronomy Engine 2.1.19](https://pypi.org/project/astronomy-engine/2.1.19/)
   by Don Cross. The unmodified Python wheel contains its MIT license.
   Moon imagery is provided at runtime by [NASA SVS](https://svs.gsfc.nasa.gov/).
+- The HDMI channel guide uses Adobe’s [Source Sans 3](https://github.com/adobe-fonts/source-sans).
+  The original font and its SIL Open Font License 1.1 are included.
 - The Telnet terminal uses [telnetlib3 2.0.8](https://pypi.org/project/telnetlib3/2.0.8/),
   [pyte 0.8.2](https://pypi.org/project/pyte/0.8.2/), and
   [wcwidth 0.2.13](https://pypi.org/project/wcwidth/0.2.13/).

@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Choose and mount original MPEG clips using RetroTV's shared broadcast clock."""
 
-from collections import deque
 from concurrent.futures import CancelledError, ThreadPoolExecutor
 from contextlib import ExitStack
 
@@ -240,12 +239,14 @@ def indexed_duration(entry, signature):
     return None
 
 
-def index_channel(folder):
+def index_channel(folder, current=None):
     index = folder / INDEX
     old_data = read_index(folder)
     clips = []
     new_data = {}
     for path in media_files(folder, ".mpg"):
+        if current is not None and not current():
+            raise CancelledError()
         stat = path.stat()
         if stat.st_size < 4:
             continue
@@ -324,11 +325,11 @@ def join_frame(seconds, name):
     return b"\xca\0" + seconds.to_bytes(3, "big") + encoded + b"\0"
 
 
-def mount_clip(clip, seconds, label, tty_path, begin=None, finish=None):
+def mount_clip(clip, seconds, label, tty_path, begin=None, finish=None, current=None):
     with tempfile.TemporaryDirectory(prefix="retrotv-mount-", dir="/tmp") as reply:
         with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as client:
             client.bind(os.path.join(reply, "reply"))
-            client.settimeout(4)
+            client.settimeout(4 if current is None else .02)
             client.connect(MOUNT_SOCKET)
             with open(tty_path, "wb", buffering=0) as tty:
                 if begin is None:
@@ -336,8 +337,20 @@ def mount_clip(clip, seconds, label, tty_path, begin=None, finish=None):
                 elif not begin(b"\xd0"):
                     return False
                 termios.tcdrain(tty)
+                if current is not None and not current():
+                    return False
                 client.send(os.fsencode(clip))
-                if client.recv(1) != b"\x01":
+                deadline = time.monotonic() + 4
+                while True:
+                    if current is not None and not current():
+                        return False
+                    try:
+                        response = client.recv(1)
+                        break
+                    except socket.timeout:
+                        if current is None or time.monotonic() >= deadline:
+                            raise
+                if response != b"\x01":
                     raise OSError("MiSTer could not mount %s" % clip)
                 frame = join_frame(seconds, label)
                 if finish is None:
@@ -349,50 +362,29 @@ def mount_clip(clip, seconds, label, tty_path, begin=None, finish=None):
 
 
 CHANNEL_STEPS = {0xA6: 1, 0xA8: -1}
-CHANNEL_SETTLE_SECONDS = 0.250
-CHANNEL_LABEL_SECONDS = 0.100
 
 
 def browse_channels(channels, current, key, tty_fd):
-    """Preview each step immediately and return only the settled channel."""
+    """Preview channel keys that are already waiting on the UART."""
     if not channels or key not in CHANNEL_STEPS:
         raise ValueError("Expected a channel list and a Left or Right key")
     if current in channels:
         index = channels.index(current)
     else:
         index = -1 if CHANNEL_STEPS[key] > 0 else 0
-
-    pending = deque()
-    visible_until = 0.0
-    settle_at = 0.0
-
     while True:
-        if key is not None:
+        if key in CHANNEL_STEPS:
             index = (index + CHANNEL_STEPS[key]) % len(channels)
-            pending.append((key, channels[index]))
-            settle_at = time.monotonic() + CHANNEL_SETTLE_SECONDS
-            key = None
-
-        now = time.monotonic()
-        if pending and now >= visible_until:
-            direction, name = pending.popleft()
-            os.write(tty_fd, preview_frame(name))
-            visible_until = time.monotonic() + CHANNEL_LABEL_SECONDS
-            print("tune %02x -> [%s]" % (direction, name), file=sys.stderr, flush=True)
-
-        deadline = visible_until if pending else max(settle_at, visible_until)
-        ready, _, _ = select.select([tty_fd], [], [], max(0, deadline - time.monotonic()))
-        if ready:
-            event = os.read(tty_fd, 1)
-            if not event:
-                raise OSError("Channel key input closed")
-            if event == b"\xa5":
-                return None
-            if event[0] in CHANNEL_STEPS:
-                key = event[0]
-        elif not pending:
-            return name
-
+            os.write(tty_fd, preview_frame(channels[index]))
+            print("tune %02x -> [%s]" % (key, channels[index]), file=sys.stderr, flush=True)
+        if not select.select([tty_fd], [], [], 0)[0]:
+            return channels[index]
+        event = os.read(tty_fd, 1)
+        if not event:
+            raise OSError("Channel key input closed")
+        if event == b"\xa5":
+            return None
+        key = event[0]
 
 
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png"}
@@ -419,7 +411,7 @@ def preview_frame(name):
     return b"\xc2" + label + b"\0"
 
 
-def prepare_channel(folder):
+def prepare_channel(folder, current=None):
     """Classify a channel and resolve indexed clips without opening video."""
     if folder.name == SCREENSHOT_CHANNEL:
         return "screenshots", None
@@ -435,6 +427,8 @@ def prepare_channel(folder):
     music = False
     images = False
     for path in folder.iterdir():
+        if current is not None and not current():
+            raise CancelledError()
         suffix = path.suffix.casefold()
         if suffix == ".mpg" and "\r" not in path.name and "\n" not in path.name and path.is_file():
             clips.append(path)
@@ -451,6 +445,8 @@ def prepare_channel(folder):
     recorded = read_index(folder)
     cached = []
     for path in sorted(clips, key=lambda path: (path.name.casefold(), path.name)):
+        if current is not None and not current():
+            raise CancelledError()
         stat = path.stat()
         if stat.st_size < 4:
             continue
@@ -467,27 +463,33 @@ class ChannelPlayback:
     def __init__(self, controller):
         self.controller = controller
         self.process = None
+        self.process_lock = threading.Lock()
         self.stopping = False
         self.control = None
         self.control_dir = None
         self.card_break = None
 
     def interrupt(self):
-        if self.process is not None and not self.stopping:
-            self.process.terminate()
-            self.stopping = True
+        with self.process_lock:
+            if self.process is not None and not self.stopping:
+                self.process.terminate()
+                self.stopping = True
 
     def stop(self):
         self.card_break = None
         if self.process is not None:
             self.interrupt()
             try:
-                self.process.wait(timeout=1)
+                self.process.wait(timeout=.25)
             except subprocess.TimeoutExpired:
-                self.process.kill()
+                try:
+                    os.killpg(self.process.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
                 self.process.wait()
-            self.process = None
-            self.stopping = False
+            with self.process_lock:
+                self.process = None
+                self.stopping = False
         if self.control is not None:
             os.close(self.control)
             self.control = None
@@ -516,14 +518,20 @@ class ChannelPlayback:
             return False
         env = None if serial is None else dict(os.environ, RETROTV_TUNE_SERIAL=str(serial),
                                                RETROTV_TUNE_KIND=kind)
-        self.process = subprocess.Popen(command, stdin=subprocess.DEVNULL, env=env)
+        process = subprocess.Popen(command, stdin=subprocess.DEVNULL, env=env,
+                                   start_new_session=True)
+        with self.process_lock:
+            self.process = process
+        if serial is not None and not self.controller.is_current(serial):
+            self.stop()
+            return False
         for path in (ACTIVE, ACTIVE_PID):
             path.unlink(missing_ok=True)
         return True
 
-    def mount(self, clip, offset_ms, label, begin, finish):
+    def mount(self, clip, offset_ms, label, begin, finish, current):
         seconds = offset_ms // 1000
-        if not mount_clip(clip, seconds, label, self.controller.tty_path, begin, finish):
+        if not mount_clip(clip, seconds, label, self.controller.tty_path, begin, finish, current):
             return False
         atomic_text(ACTIVE, str(clip) + "\n")
         atomic_text(ACTIVE_PID, str(self.controller.host_pid) + "\n")
@@ -538,14 +546,19 @@ class ChannelPlayback:
             return True
         return False
 
-    def tune(self, channel, how, serial, prepared=None):
+    def tune(self, channel, how, serial):
         controller = self.controller
-        if not controller.is_current(serial):
+        def current():
+            return controller.is_current(serial)
+
+        if not current():
             return
         try:
             self.stop()
+            if not current():
+                return
             folder = controller.root / channel
-            kind, clips = prepared.result() if prepared is not None else prepare_channel(folder)
+            kind, clips = prepare_channel(folder, current)
             prefix = b"\xc5" if how == "preview" else preview_frame(channel)
 
             def begin(command):
@@ -553,7 +566,7 @@ class ChannelPlayback:
 
             if kind == "video":
                 if clips is None:
-                    clips, _ = index_channel(folder)
+                    clips, _ = index_channel(folder, current)
                 if not clips:
                     raise ValueError("Channel contains no playable MPG files")
                 elapsed_ms = int((time.time() - controller.epoch) * 1000)
@@ -563,14 +576,16 @@ class ChannelPlayback:
                     playing = self.start_break(channel, clips[0][0], break_ms - into, begin, serial)
                 else:
                     playing = self.mount(clip, into, channel, begin,
-                                         lambda frame: controller.send_current(serial, frame))
+                                         lambda frame: controller.send_current(serial, frame), current)
                     if playing:
                         report_loading("ready", serial)
             else:
                 playing = self.start_media(folder, kind, how, begin, serial=serial)
-            if playing:
+            if playing and current():
                 atomic_text(controller.last, channel + "\n")
-        except (OSError, ValueError, RuntimeError, CancelledError) as error:
+        except CancelledError:
+            return
+        except (OSError, ValueError, RuntimeError) as error:
             self.stop()
             print("Could not tune [%s]: %s" % (channel, error), flush=True)
             controller.send_current(serial, b"\xc4")
@@ -578,7 +593,11 @@ class ChannelPlayback:
 
     def control_key(self, key, serial, eof=False):
         controller = self.controller
-        if not controller.is_current(serial):
+
+        def current():
+            return controller.is_current(serial)
+
+        if not current():
             return
         if self.process is not None and self.card_break is None:
             if self.control is not None:
@@ -594,11 +613,11 @@ class ChannelPlayback:
             if not channel:
                 raise ValueError("No active channel")
             folder = controller.root / channel
-            kind, clips = prepare_channel(folder)
+            kind, clips = prepare_channel(folder, current)
             if kind != "video":
                 return
             if clips is None:
-                clips, _ = index_channel(folder)
+                clips, _ = index_channel(folder, current)
             if not clips:
                 raise ValueError("Channel contains no playable MPG files")
 
@@ -617,7 +636,9 @@ class ChannelPlayback:
                     self.start_break(channel, clips[0][0], break_ms, send)
                     return
                 clip, _ = choose_clip(clips, "next" if key == 0xA9 else "previous", active, 0)
-            self.mount(clip, 0, "", send, send)
+            self.mount(clip, 0, "", send, send, current)
+        except CancelledError:
+            return
         except (OSError, ValueError, RuntimeError) as error:
             print("Could not advance [%s]: %s" % (channel, error), flush=True)
             controller.send_current(serial, b"\xc4")
@@ -635,7 +656,7 @@ class ChannelPlayback:
                     return self.controller.send_current(serial, frame)
 
                 try:
-                    self.mount(clip, 0, "", send, send)
+                    self.mount(clip, 0, "", send, send, lambda: self.controller.is_current(serial))
                 except (OSError, ValueError, RuntimeError) as error:
                     print("Could not restart [%s]: %s" % (channel, error), flush=True)
                     send(b"\xc4")
@@ -663,12 +684,9 @@ class ChannelListener:
         self.guard = threading.Lock()
         self.serial = 0
         self.closed = False
-        self.labels = deque()
-        self.visible_until = 0.0
         self.loading_at = None
         self.loading_second = 0
-        self.settle_at = None
-        self.prepared = None
+        self.tune_task = None
         self.executor = ThreadPoolExecutor(max_workers=1)
         self.playback = ChannelPlayback(self)
         self.health_check = None
@@ -730,18 +748,8 @@ class ChannelListener:
         return argv and argv[0] == b"/media/fat/linux/retrotv-main" and any(
             arg.rsplit(b"/", 1)[-1] in (b"RetroTV.rbf", b"RetroTV_2.rbf") for arg in argv[1:])
 
-    def show_label(self, now):
-        if self.labels and now >= self.visible_until:
-            direction, name, pressed_at = self.labels.popleft()
-            self.send_current(self.serial, preview_frame(name))
-            sent = time.monotonic()
-            self.visible_until = sent + CHANNEL_LABEL_SECONDS
-            action = "guide" if direction is None else "%02x" % direction
-            print("tune %s -> [%s] (label sent in %.1fms)" %
-                  (action, name, (sent - pressed_at) * 1000), flush=True)
-
     def show_loading(self, now):
-        if self.loading_at is None or self.settle_at is not None or self.labels:
+        if self.loading_at is None:
             return
         elapsed = int(now - self.loading_at)
         if elapsed > self.loading_second:
@@ -776,45 +784,42 @@ class ChannelListener:
             index = -1 if step > 0 else 0
         self.select_channel(self.channels[(index + step) % len(self.channels)], key, now)
 
+    def queue_tune(self, name, how, serial):
+        if self.tune_task is not None:
+            self.tune_task.cancel()
+        self.playback.interrupt()
+        self.tune_task = self.submit_playback(self.playback.tune, name, how, serial)
+
     def select_channel(self, name, key, now):
         self.start_at = None
-        self.next_serial()
+        serial = self.next_serial()
         self.loading_at = now
         self.channel = name
-        self.labels.append((key, self.channel, now))
-        self.show_label(now)
-        if self.settle_at is None:
-            self.submit_playback(self.playback.interrupt)
-        if self.prepared is not None:
-            self.prepared.cancel()
-        self.prepared = self.executor.submit(prepare_channel, self.root / self.channel)
-        self.settle_at = now + CHANNEL_SETTLE_SECONDS
+        self.send_current(serial, preview_frame(name))
+        action = "guide" if key is None else "%02x" % key
+        print("tune %s -> [%s] (label sent in %.1fms)" %
+              (action, name, (time.monotonic() - now) * 1000), flush=True)
+        self.queue_tune(name, "preview", serial)
+
+    def tuning(self):
+        return self.tune_task is not None and not self.tune_task.done()
 
     def handle_input(self, command, now):
-        if command.startswith(b"status "):
+        if command in (b"left", b"right"):
+            self.preview(0xA8 if command == b"left" else 0xA6, now)
+        elif command.startswith(b"status "):
             self.playback_status(command, now)
         elif command.startswith(b"tune "):
             self.refresh_channels()
             name = os.fsdecode(command[5:])
             if name in self.channels:
-                self.labels.clear()
-                self.visible_until = now
                 self.select_channel(name, None, now)
-        elif command == b"next" and self.settle_at is None:
+        elif command == b"next" and not self.tuning():
             self.submit_playback(self.playback.control_key, 0xA9, self.serial)
-
-    def tune_due(self, now):
-        self.show_label(now)
-        if (self.settle_at is None or self.labels or
-                now < max(self.settle_at, self.visible_until)):
-            return
-        self.submit_playback(self.playback.tune, self.channel, "preview", self.serial, self.prepared)
-        self.settle_at = None
-        self.prepared = None
 
     def housekeeping(self, now):
         self.refresh_channels()
-        if self.settle_at is not None:
+        if self.tuning():
             return
         try:
             rescan = first_line(RESCAN)
@@ -826,7 +831,8 @@ class ChannelListener:
                     print("rescan [%s]" % rescan, flush=True)
                     serial = self.next_serial()
                     self.loading_at = now
-                    self.submit_playback(self.playback.tune, rescan, "elapsed", serial)
+                    self.queue_tune(rescan, "elapsed", serial)
+                    return
         except OSError as error:
             print("Could not read channel refresh: %s" % error, flush=True)
         if self.start_at is not None and now >= self.start_at:
@@ -838,8 +844,8 @@ class ChannelListener:
                 print("greet [%s]" % self.channel, flush=True)
                 serial = self.next_serial()
                 self.loading_at = now
-                self.submit_playback(self.playback.tune, self.channel,
-                                     "elapsed" if resume else "random", serial)
+                self.queue_tune(self.channel, "elapsed" if resume else "random", serial)
+                return
         if self.health_check is None or self.health_check.done():
             self.health_check = self.submit_playback(self.playback.check, self.serial)
 
@@ -858,11 +864,8 @@ class ChannelListener:
             input_port = controls.enter_context(open_image_controls(INPUT_SOCKET))
             input_port.setblocking(False)
             while True:
-                deadline = housekeeping_at
-                if self.settle_at is not None:
-                    preview_at = self.visible_until if self.labels else max(self.settle_at, self.visible_until)
-                    deadline = min(deadline, preview_at)
-                ready, _, _ = select.select([self.tty, input_port], [], [], max(0, deadline - time.monotonic()))
+                timeout = max(0, housekeeping_at - time.monotonic())
+                ready, _, _ = select.select([self.tty, input_port], [], [], timeout)
                 events = b""
                 if self.tty in ready:
                     try:
@@ -883,26 +886,22 @@ class ChannelListener:
                         except OSError as error:
                             print("Could not load menu: %s" % error, flush=True)
                             self.send_current(self.serial, b"\xc4")
-                            self.labels.clear()
-                            self.settle_at = None
                             continue
                         print("loaded menu", flush=True)
                         return
                     if key in CHANNEL_STEPS:
                         self.preview(key, now)
-                    elif key in CONTROLS and self.settle_at is None:
+                    elif key in CONTROLS and (key not in (0xA9, 0xAA) or not self.tuning()):
                         # Main forwards the manual N key separately, leaving A9 for EOF.
                         self.submit_playback(self.playback.control_key, key, self.serial, key == 0xA9)
                 if input_port in ready:
                     self.handle_input(input_port.recv(512), time.monotonic())
-                # Read queued keys before committing a selection at its deadline.
                 now = time.monotonic()
                 if now >= housekeeping_at:
                     if not self.host_alive():
                         return
                     self.housekeeping(now)
                     housekeeping_at = now + .2
-                self.tune_due(now)
                 self.show_loading(now)
         finally:
             controls.close()

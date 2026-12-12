@@ -1,4 +1,5 @@
 #include "user_io.h"
+#include "audio.h"
 #include "scaler.h"
 #include "input.h"
 #include "osd.h"
@@ -33,6 +34,7 @@ constexpr char slideshow_socket[] = "/tmp/retrotv-slideshow.sock";
 constexpr char terminal_socket[] = "/tmp/retrotv-terminal.sock";
 constexpr char track_list_socket[] = "/tmp/retrotv-track-list.sock";
 constexpr char scene_socket[] = "/tmp/retrotv-scenes.sock";
+constexpr char guide_ready[] = "/tmp/retrotv-guide-ready";
 constexpr char input_socket[] = "/tmp/retrotv-input.sock";
 constexpr char catalogue_file[] = "/tmp/retrotv-chans";
 constexpr char gallery_folder[] = "/media/fat/games/RetroTV/channels/CH - 50 Screenshots";
@@ -93,16 +95,37 @@ int number_key(uint16_t key)
 }
 
 class ChannelGuide {
-    static constexpr size_t page_size = 14;
+    static constexpr size_t osd_rows = 14, hd_rows = 20;
+    size_t page_size = osd_rows;
 
     std::vector<std::string> channels;
     std::bitset<KEY_MAX + 1> consumed;
     std::string digits, message;
     size_t selected = 0;
     bool open = false;
+    bool scene_guide = false;
     int previous_size = 8;
 
-    void paint() const
+    std::string footer() const
+    {
+        return message.empty() ? "CH " + digits + std::string(2 - digits.size(), '_') +
+                                 "   Up/Down   Enter   Esc" : message;
+    }
+
+    bool paint_scene() const
+    {
+        const size_t page = selected / page_size;
+        const size_t pages = (channels.size() + page_size - 1) / page_size;
+        std::string packet = "g\n" + std::to_string(selected % page_size) +
+                             "\nPage " + std::to_string(page + 1) + "/" + std::to_string(pages ? pages : 1) +
+                             "\n" + footer();
+        for (size_t index = page * page_size;
+             index < std::min(channels.size(), (page + 1) * page_size); ++index)
+            packet += "\n" + channels[index];
+        return send_control(packet.data(), packet.size(), scene_socket);
+    }
+
+    void paint_osd() const
     {
         const size_t page = selected / page_size;
         const size_t pages = (channels.size() + page_size - 1) / page_size;
@@ -137,20 +160,31 @@ class ChannelGuide {
         digits.clear();
         message.clear();
         if (channels.empty()) message = "No channels available";
+        open = true;
+        scene_guide = retrotv_video_1080p() && !video_is_direct() && !video_fb_state() &&
+                      access(guide_ready, R_OK) == 0;
+        if (scene_guide) {
+            page_size = hd_rows;
+            if (paint_scene()) return;
+            scene_guide = false;
+        }
+        page_size = osd_rows;
         previous_size = OsdGetSize();
         OsdSetSize(16);
         OsdClear();
         OsdSetTitle("Channel Guide");
-        paint();
+        paint_osd();
         OsdUpdate();
         OsdEnable(DISABLE_KEYBOARD);
-        open = true;
     }
 
     void hide()
     {
-        OsdDisable();
-        OsdSetSize(previous_size);
+        if (scene_guide) send_media_key('g', scene_socket);
+        else {
+            OsdDisable();
+            OsdSetSize(previous_size);
+        }
         open = false;
     }
 
@@ -161,9 +195,24 @@ class ChannelGuide {
     }
 
 public:
+    bool christmas(int press)
+    {
+        if (!open && user_io_osd_is_visible()) return false;
+        if (press == 1) {
+            if (open) hide();
+            send_media_key('c');
+            send_media_key('x', scene_socket);
+            send_input("tune CH 31 - Christmas");
+        }
+        return true;
+    }
+
     bool keyboard(uint16_t key, int press)
     {
-        if (key <= KEY_MAX && consumed.test(key) && press != 1) {
+        const bool navigation = key == KEY_UP || key == KEY_DOWN ||
+                                key == KEY_PAGEUP || key == KEY_PAGEDOWN;
+        const bool repeat = press == 2 && open && navigation;
+        if (key <= KEY_MAX && consumed.test(key) && press != 1 && !repeat) {
             if (!press) consumed.reset(key);
             return true;
         }
@@ -175,7 +224,8 @@ public:
                 if (press == 1) hide();
                 return false;
             }
-            if (press != 1) return true;
+            if (press != 1 && !repeat) return true;
+            const size_t before = selected;
             if (key == KEY_F1 || key == KEY_ESC) hide();
             else if (key == KEY_UP && selected) --selected;
             else if (key == KEY_DOWN && selected + 1 < channels.size()) ++selected;
@@ -201,7 +251,10 @@ public:
                     }
                 }
             }
-            if (open) paint();
+            if (open && (!navigation || selected != before)) {
+                if (scene_guide) paint_scene();
+                else paint_osd();
+            }
         }
         if (key <= KEY_MAX) consumed.set(key);
         return true;
@@ -270,6 +323,11 @@ bool retrotv_keyboard(uint16_t key, int press)
     static const bool enabled = !strcasecmp(core_filename(), "RetroTV.mgl") ||
                                 !strcasecmp(core_filename(), "RetroTV.rbf");
     if (!enabled) return false;
+    if (key == KEY_HOME || key == KEY_END) {
+        if (press) set_volume(key == KEY_HOME ? 1 : -1);
+        return true;
+    }
+    if (key == KEY_F5 && channel_guide.christmas(press)) return true;
     if (channel_guide.keyboard(key, press)) return true;
     if (key == KEY_SYSRQ || key == KEY_PRINT) {
         if (press == 1) {
@@ -277,6 +335,21 @@ bool retrotv_keyboard(uint16_t key, int press)
             capture_screenshot();
         }
         return true;
+    }
+    // Tune before the terminal or the FPGA can consume a channel key.
+    static unsigned channel_keys = 0;
+    if (key == KEY_LEFT || key == KEY_RIGHT) {
+        const unsigned direction = key == KEY_LEFT ? 1 : 2;
+        if (press != 1 && (channel_keys & direction)) {
+            if (!press) channel_keys &= ~direction;
+            return true;
+        }
+        if (press == 1 && !user_io_osd_is_visible() &&
+            send_input(key == KEY_LEFT ? "left" : "right")) {
+            channel_keys |= direction;
+            send_media_key('c');
+            return true;
+        }
     }
     static std::bitset<KEY_MAX + 1> terminal_keys;
     if (!press && key <= KEY_MAX && terminal_keys.test(key)) {
@@ -319,6 +392,10 @@ bool retrotv_keyboard(uint16_t key, int press)
             send_media_key(key == KEY_UP ? 'u' : 'd', scene_socket);
         }
     }
+    if ((key == KEY_PAGEUP || key == KEY_PAGEDOWN) && press &&
+        !user_io_osd_is_visible() &&
+        send_media_key(key == KEY_PAGEUP ? 'p' : 'n', track_list_socket))
+        return true;
     if (press != 1) return false;
     if (user_io_osd_is_visible()) {
         send_media_key('c');
@@ -332,11 +409,12 @@ bool retrotv_keyboard(uint16_t key, int press)
             send_media_key('c');
             return send_input("next");
         case KEY_PAGEUP:
-            return send_media_key('p', track_list_socket) ||
-                   send_media_key('n') || send_media_key('n', slideshow_socket);
+            return send_media_key('n') || send_media_key('n', slideshow_socket);
         case KEY_PAGEDOWN:
-            return send_media_key('n', track_list_socket) ||
-                   send_media_key('p') || send_media_key('p', slideshow_socket);
+            return send_media_key('p') || send_media_key('p', slideshow_socket);
+        case KEY_R:
+            send_media_key('c');
+            return send_control("shuffle", 7, track_list_socket);
         case KEY_ENTER:
         case KEY_KPENTER:
             send_media_key('c');
@@ -383,13 +461,14 @@ bool retrotv_scene_screenshot(unsigned char* output, int width, int height, int 
         output[4 * index + 2] = ((pixel >> 10) & 31) << 3;
         output[4 * index + 3] = 255;
     }
-    shmem_unmap(const_cast<uint16_t*>(scene), frame_bytes);
-
     for (int row = 0; row < video_height; ++row) {
-        auto source = picture.data() + 4 * row * video_width;
-        auto target = output + 4 * ((290 + row) * screen_width + 600);
-        std::memcpy(target, source, 4 * video_width);
+        const int video_row = row * video_width;
+        const int scene_row = (290 + row) * screen_width + 600;
+        for (int col = 0; col < video_width; ++col)
+            if (!(scene[scene_row + col] & 0x8000))
+                std::memcpy(output + 4 * (scene_row + col), picture.data() + 4 * (video_row + col), 4);
     }
+    shmem_unmap(const_cast<uint16_t*>(scene), frame_bytes);
     return true;
 }
 

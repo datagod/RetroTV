@@ -15,12 +15,12 @@ directly. A channel with multiple videos shows a random test card for
 
 On 1080p HDMI, RetroTV opens on a late-1980s Trinitron XBR-inspired set.
 The tube opening displays a 720×480 picture pixel-for-pixel. Up and Down
-cycle through 29 cabinet views, including full-height FPGATron and Bubbatron
+cycle through 30 cabinet views, including full-height FPGATron and Bubbatron
 uprights, a separate flat Robotron bezel, original Defender and Pac-Man designs,
 and TV sets inspired by Nintendo, Sega, Atari,
 Sony PlayStation, and NEC TurboGrafx. The Tyrell homage includes executive and
 inspection CRTs, a mechanical console, and a Voight-Kampff-inspired
-optical console. Hold Shift with Up or Down to cycle through 23
+optical console. Hold Shift with Up or Down to cycle through 24
 backgrounds, including solid black, period living rooms, arcades, and a Tyrell
 sunset atrium and rainy observation terrace. F4 returns
 to the default cabinet. The startup screen shows the keyboard controls.
@@ -31,9 +31,9 @@ channel is ready and resets when you tune to another channel.
 
 Drop JPEG or PNG images into `games/RetroTV/backgrounds` on the MiSTer
 SD card. Use a 1920×1080 image for a full-screen fit. Other 16:9 sizes also
-fill the screen. Shift + Up / Down cycles through your images. The artwork
-ZIP includes all 29 cabinet PNGs, all 22 background JPEGs, and the
-matching files RetroTV loads on the MiSTer.
+fill the screen. Shift + Up / Down cycles through your images. The December 8 artwork
+ZIP includes 29 cabinet PNGs, 22 background JPEGs, and the matching files
+for MiSTer. The Christmas set and room are included in the source folders below.
 [Cabinet PNGs](RetroTV/cabinets) · [Background JPEGs](RetroTV/backgrounds)
 
 ![RetroTV Moon channel on the Sony Trinitron XBR cabinet](docs/images/retrotv-moon-xbr.png)
@@ -42,18 +42,21 @@ matching files RetroTV loads on the MiSTer.
 
 | Key | Action |
 | --- | --- |
-| Left / Right | Change channel |
+| Left / Right | Change channel immediately, including while another channel loads |
 | Up / Down | Change cabinet |
 | Shift + Up / Down | Change the background at 1080p |
 | T | Show the scene clock, move it through all four corners, or hide it |
 | Shift + T | Cycle the red alarm, green Weyland-Yutani, amber tube, and 1970s flip clock faces |
 | F1 | Open the channel guide. Type two digits to tune, such as `00` or `13` |
 | F4 | Return to the default XBR cabinet |
+| F5 | Tune to Christmas and select the brown 1983 Sears set and Christmas living room |
 | N / P | Next / previous video or song |
 | Space | Pause or resume |
 | M | Mute or unmute |
+| Home / End | Raise or lower the volume |
 | Page Up / Page Down | Select a track on CH 23, advance a slideshow, or adjust text scrolling speed |
 | Enter | Play the highlighted track on CH 23 |
+| R | Start shuffle on CH 23 and play a random track right away. Press again to return to ordered playback |
 | Print Screen | Save the TV picture to CH 50 |
 | Esc | Return to the MiSTer menu |
 
@@ -78,6 +81,8 @@ matching files RetroTV loads on the MiSTer.
 | 28 · CineMood | Retro space jazz. [Orbital Lounge Vol. 3](https://www.youtube.com/watch?v=4P3JXJln_1c) |
 | 29 · CineMood | British spy-jazz. [On Her Majesty’s Service](https://www.youtube.com/watch?v=mGAYpjpCTo8) |
 | 30 · CineMood | 1970s Cold War noir. [The Untouchable Department](https://www.youtube.com/watch?v=vzIf36CtY60) |
+| 31 · Christmas | A snowy village, [30 vintage Christmas postcards](RetroTV/channels/CH%2031%20-%20Christmas/POSTCARDS.md) and 40 recordings featuring piano, organ, the United States Army Chorus and the Airmen of Note big band. [Recordings and credits](RetroTV/channels/CH%2031%20-%20Christmas/SOURCES.md) |
+| 32 · The Swing Lounge | 16 Airmen of Note recordings and 30 jazz photographs by William P. Gottlieb. [Playlist and photo credits](RetroTV/channels/CH%2032%20-%20The%20Swing%20Lounge/SOURCES.md) |
 | 50 · Screenshots | Saved TV pictures with slide transitions |
 
 Channels 26–30 stream CineMood’s stereo audio from YouTube with still cover

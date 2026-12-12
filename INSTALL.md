@@ -33,7 +33,7 @@ Then use the new ZIP and follow the same steps.
 
 Create numbered folders in `/media/fat/games/RetroTV/channels/`. Use a
 folder name like `CH 1 - Cartoons`, with a unique channel number. The
-built-in channels use 0, 12–17, 20–22, 24–25, and 50.
+built-in channels use 0, 12–17, 20–22, 24–32, and 50.
 
 - **Video.** Use progressive MPEG-2 Program Stream `.mpg` files with MP2
   audio. The standard picture is 720×480 at 29.97 fps. Files play directly,
@@ -146,10 +146,28 @@ At 1920×1080 HDMI, **Up** and **Down** choose the cabinet. Hold **Shift**
 with either key to cycle through the backgrounds. Choose from solid black,
 ten living rooms from the 1940s–1960s, the original mid-century living room,
 the retro media room, the spacecraft bay, five early-1980s arcades, a
-tropical veranda, an operational command center, and two Tyrell-inspired
-backgrounds. **F4** returns to the default XBR cabinet. The video opening
-is 720×480 pixels. From the default, press **Down** once for the
-Voight-Kampff-inspired optical console or twice for the large Tyrell
+tropical veranda, an operational command center, two Tyrell-inspired
+backgrounds and a Christmas living room. **F4** returns to the default XBR
+cabinet. The video opening is 720×480 pixels.
+
+**F5** selects the brown 1983 Sears-style cabinet and Christmas room and
+tunes to **CH 31 – Christmas**. The 40 tracks and 31 images play offline.
+The slideshow advances every 20 seconds. Press **Page Up** for the next
+picture or **Page Down** for the previous one. Tuning to
+31 through the guide keeps your current TV and room. The installer leaves
+an existing nonempty `CH 31 - Christmas` folder alone. To add the vintage
+cards and music to an existing channel, copy the missing NYPL JPEGs, MP3s
+and updated credits from the matching folder under `payload/games/RetroTV/channels/`.
+Run **Analyze RetroTV Channels** after adding music, then tune away and back.
+
+For **The Swing Lounge**, press **F1** and type **32**. The channel plays
+16 Airmen of Note tracks offline. William P. Gottlieb’s 30 jazz photographs
+rotate every 20 seconds. **Page Up** and **Page Down** step through the
+pictures while the music plays. The installer preserves an existing nonempty
+`CH 32 - The Swing Lounge` folder.
+
+From the default, press **Down** once for the Sears set, twice for the
+Voight-Kampff-inspired optical console or three times for the large Tyrell
 mechanical console. Further presses reach the Tyrell executive and
 inspection CRTs, then FPGATron and Bubbatron.
 

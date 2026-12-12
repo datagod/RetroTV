@@ -13,6 +13,7 @@ from struct import Struct
 import time
 
 from retrotv_artwork import Artwork, IMAGE_SUFFIXES
+from retrotv_guide_art import GuideArtwork, READY as GUIDE_READY
 from retrotv_clock import (
     FACES, FLIP_FACE, FLIP_STEPS, HEIGHT as CLOCK_HEIGHT, WIDTH as CLOCK_WIDTH,
     local_reading, position,
@@ -41,10 +42,12 @@ COMPACT_CABINETS = (
     "sharp-linytron", "panasonic-superflat", "jvc-d-series",
     "midcentury-1950s", "sony-pvm-1990s", "sears-color-1984", "weyland-yutani",
 ) + TRANSPARENT_CABINETS
+CHRISTMAS_CABINET = "sears-christmas-1983"
+CHRISTMAS_ROOM = "christmas-eve-1983"
 FULL_HD_CABINETS = (
     "arcade-bubbatron-upright", "arcade-fpgatron-upright",
     "tyrell-inspection-crt", "tyrell-executive-crt",
-    "tyrell-mechanical-console", "voight-kampff-console",
+    "tyrell-mechanical-console", "voight-kampff-console", CHRISTMAS_CABINET,
 )
 CABINETS = COMPACT_CABINETS + FULL_HD_CABINETS
 BACKGROUNDS = (
@@ -56,7 +59,7 @@ BACKGROUNDS = (
     "arcade-1980-mall", "arcade-1981-boardwalk", "arcade-1982-neon",
     "arcade-1983-pizza-parlor", "arcade-1984-skate-rink",
     "tropical-veranda", "operational-command-center",
-    "tyrell-rain-terrace", "tyrell-sunset-atrium",
+    "tyrell-rain-terrace", "tyrell-sunset-atrium", CHRISTMAS_ROOM,
 )
 
 
@@ -161,6 +164,27 @@ def write_clock(slots, bank_start, frame, old_corner, clock, flip_step=None):
             slots[start:start + row_bytes] = panel[panel_start:panel_start + row_bytes]
 
 
+def write_guide(slots, bank_start, frame, panel, previous):
+    left, top, right, bottom = VIDEO
+    row_bytes = (right - left) * 2
+    stride = WIDTH * 2
+    offset = top * stride + left * 2
+    if panel is None:
+        for row in range(bottom - top):
+            source = offset + row * stride
+            dest = bank_start + source
+            slots[dest:dest + row_bytes] = frame[source:source + row_bytes]
+        return
+    dest = bank_start + offset
+    for index, strip in enumerate(panel):
+        if previous is not None and strip is previous[index]:
+            dest += len(strip) // row_bytes * stride
+            continue
+        for source in range(0, len(strip), row_bytes):
+            slots[dest:dest + row_bytes] = strip[source:source + row_bytes]
+            dest += stride
+
+
 @contextmanager
 def video_memory():
     memory = os.open("/dev/mem", os.O_RDWR | os.O_SYNC)
@@ -186,12 +210,19 @@ def run_scenes(folder, publish, stop):
     bank = 0
     bank_scenes = [None, None]
     bank_corners = [None, None]
+    bank_guides = [None, None]
+    guide = requested_guide = guide_panel = guide_renderer = None
     scene = displayed = previous_clock = flip = None
     last_publish = 0.0
     try:
         with video_memory() as slots:
             with open_image_controls(CONTROL) as port:
                 port.setblocking(False)
+                try:
+                    guide_renderer = GuideArtwork()
+                    GUIDE_READY.touch()
+                except (OSError, ValueError, AttributeError) as error:
+                    print(f"Smoothed channel guide unavailable: {error}", flush=True)
                 while not stop.is_set():
                     selection = cabinet_index, background
                     scene_changed = selection != scene
@@ -223,14 +254,27 @@ def run_scenes(folder, publish, stop):
                             flip_step = old_digits, step
                         else:
                             flip = None
-                    if (scene, clock, flip_step) != displayed:
-                        if stop.wait(max(0, BANK_SETTLE - (time.monotonic() - last_publish))):
-                            break
+                    needs_publish = (scene, clock, flip_step, requested_guide) != displayed
+                    bank_wait = max(0, last_publish + BANK_SETTLE - now)
+                    if needs_publish and not bank_wait:
+                        if requested_guide != guide:
+                            try:
+                                left, top, right, bottom = VIDEO
+                                guide_panel = (guide_renderer.panel(requested_guide, right - left, bottom - top)
+                                               if requested_guide is not None else None)
+                                guide = requested_guide
+                            except ValueError as error:
+                                print(f"Could not render channel guide: {error}", flush=True)
+                                requested_guide = guide
                         start = bank * BANK_BYTES
                         if bank_scenes[bank] != scene:
                             slots[start:start + FRAME_BYTES] = frame
                             bank_scenes[bank] = scene
                             bank_corners[bank] = None
+                            bank_guides[bank] = None
+                        if bank_guides[bank] is not guide_panel:
+                            write_guide(slots, start, frame, guide_panel, bank_guides[bank])
+                            bank_guides[bank] = guide_panel
                         write_clock(slots, start, frame, bank_corners[bank], clock, flip_step)
                         bank_corners[bank] = corner
                         if not publish(bytes((0xD6 + bank,))):
@@ -239,7 +283,7 @@ def run_scenes(folder, publish, stop):
                         current.write_text(str(bank) + "\n", encoding="ascii")
                         current.replace(VISIBLE_BANK)
                         last_publish = time.monotonic()
-                        displayed = scene, clock, flip_step
+                        displayed = scene, clock, flip_step, guide
                         bank ^= 1
                         if scene_changed:
                             name = background.name if isinstance(background, Path) else background
@@ -248,18 +292,28 @@ def run_scenes(folder, publish, stop):
                     if flip_step:
                         deadline = started + (step + 1) * FLIP_INTERVAL
                         timeout = max(0, deadline - time.monotonic())
+                    if needs_publish and bank_wait:
+                        timeout = min(timeout, bank_wait)
                     readable, _, _ = select.select([port], [], [], timeout)
                     if not readable:
                         continue
                     while True:
                         try:
-                            command = port.recv(1)
+                            command = port.recv(8192)
                         except BlockingIOError:
                             break
-                        if command == b"t":
+                        if command == b"g":
+                            requested_guide = None
+                        elif command.startswith(b"g\n") and guide_renderer is not None:
+                            requested_guide = command[2:]
+                        elif command == b"t":
                             clock_position = (clock_position + 1) % len(CLOCK_POSITIONS)
                         elif command == b"T":
                             clock_face = (clock_face + 1) % len(FACES)
+                        elif command == b"x":
+                            if CHRISTMAS_CABINET in cabinets and CHRISTMAS_ROOM in built_in:
+                                cabinet_index = cabinets.index(CHRISTMAS_CABINET)
+                                background = CHRISTMAS_ROOM
                         elif command == b"0":
                             cabinet_index = 0
                         elif command in (b"u", b"d"):
@@ -271,4 +325,7 @@ def run_scenes(folder, publish, stop):
         print(f"HDMI scenery unavailable: {error}", flush=True)
         publish(b"\xd8")
     finally:
+        GUIDE_READY.unlink(missing_ok=True)
         VISIBLE_BANK.unlink(missing_ok=True)
+        if guide_renderer is not None:
+            guide_renderer.close()

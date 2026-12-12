@@ -2,10 +2,11 @@
 """Assemble the RetroTV MiSTer installer from its three build inputs."""
 
 import argparse
+import json
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
-from install import FIREPLACE_CHANNEL
+from install import CHRISTMAS_CHANNEL, FIREPLACE_CHANNEL, SWING_CHANNEL
 from retrotv_scenes import BACKGROUNDS, CABINETS, COMPACT_CABINETS
 
 HERE = Path(__file__).resolve().parent
@@ -14,6 +15,7 @@ WORKERS = (
     "retrotv-menu.sh", "retrotv-broadcast.py", "retrotv-music.py", "retrotv-news.py",
     "retrotv_loading.py", "retrotv_guide.py", "retrotv_moon.py", "retrotv_space.py", "retrotv_weather.py", "retrotv_stats.py",
     "retrotv_screenshots.py", "retrotv_scenes.py", "retrotv_watch.py",
+    "retrotv_guide_art.py", "assets/SourceSans3-Regular.ttf", "assets/SourceSans3-LICENSE.md",
     "retrotv_daily.py", "retrotv_twingalaxies.py", "retrotv_clock.py", "retrotv_artwork.py", "retrotv_midi.py",
     "astronomy_engine-2.1.19-py3-none-any.whl", "assets/music-stock.png", "assets/test-card-stock.png",
     "retrotv_live.py", "retrotv_youtube.py", "setup_youtube_runtime.py", "retrotv_telnet.py", "assets/terminal-font-8x16.c", "assets/terminal-font-COPYING",
@@ -48,6 +50,20 @@ def package(rbf, main, ca, archive, midi_dir=None, fireplace=None):
         destination = "payload/" + FIREPLACE_CHANNEL.as_posix()
         files += [(fireplace, destination + "/RetroTV-Fireplace.mpg"),
                   (HERE / "FIREPLACE.md", destination + "/SOURCES.md")]
+    # Include only the published playlists and named artwork.
+    christmas = HERE / "channels" / CHRISTMAS_CHANNEL.name
+    postcards = sorted(christmas.glob("[0-9][0-9] NYPL " + "[0-9]" * 7 + ".jpg"))
+    if [p.name[:2] for p in postcards] != [f"{n:02d}" for n in range(2, 32)]:
+        raise ValueError("Expected Christmas postcards 02 through 31")
+    slides = ["01 Christmas Village.jpg", "POSTCARDS.md"] + [p.name for p in postcards]
+    portraits = [f"{n:02d} Gottlieb.jpg" for n in range(1, 31)]
+    for channel, images in ((CHRISTMAS_CHANNEL, slides), (SWING_CHANNEL, portraits)):
+        folder = HERE / "channels" / channel.name
+        tracks = json.loads((folder / "music.json").read_text(encoding="utf-8"))
+        for name in ["music.json", "SOURCES.md"] + images + [t["audio"] for t in tracks]:
+            if Path(name).name != name or name in (".", "..") or "\\" in name:
+                raise ValueError(f"Invalid filename for {channel.name}")
+            files.append((folder / name, "payload/" + (channel / name).as_posix()))
     for name in COMPACT_CABINETS:
         frame = "compact/" + name + ".raw"
         files.append((HERE / frame, "payload/games/RetroTV/" + frame))

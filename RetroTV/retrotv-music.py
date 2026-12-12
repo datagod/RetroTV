@@ -316,6 +316,11 @@ class TrackList:
         self.cursor = None
         self.playing = None
         self.choice = None
+        self.shuffle = False
+        self.shuffle_pending = False
+        self.upcoming = []
+        self.bank_selections = [None, None]
+        self.glyphs = {}
 
     @staticmethod
     def display_name(name):
@@ -326,7 +331,7 @@ class TrackList:
         return "".join(char if 32 <= ord(char) < 127 else "?" for char in name)
 
     def keys(self, port):
-        old_cursor = self.cursor
+        old_cursor, old_shuffle = self.cursor, self.shuffle
         while True:
             try:
                 command = port.recv(8)
@@ -338,19 +343,61 @@ class TrackList:
                 self.cursor = min(len(self.names) - 1, self.cursor + 1)
             elif command == b"play":
                 self.choice = self.cursor
-        if self.cursor != old_cursor:
+                self.shuffle_pending = False
+            elif command == b"shuffle":
+                self.shuffle = not self.shuffle
+                self.shuffle_pending = self.shuffle
+                self.upcoming.clear()
+                if self.shuffle:
+                    self.choice = None
+        if (self.cursor, self.shuffle) != (old_cursor, old_shuffle):
             self.paint()
 
+    def next_track(self, current):
+        if not self.shuffle:
+            return (current + 1) % len(self.names)
+        if not self.upcoming:
+            self.upcoming = [index for index in range(len(self.names)) if index != current]
+            random.shuffle(self.upcoming)
+        return self.upcoming.pop() if self.upcoming else current
+
+    def take_choice(self):
+        if self.shuffle_pending:
+            self.shuffle_pending = False
+            self.cursor = self.next_track(self.playing)
+            return self.cursor
+        choice, self.choice = self.choice, None
+        return choice
+
     def on_track(self, index):
+        if index in self.upcoming:
+            self.upcoming.remove(index)
         if self.cursor == self.playing:
             self.cursor = index
         self.playing = index
         self.paint()
 
     def paint(self):
-        self.publish(self.render(width, height) for width, height in self.layouts)
+        self.publish(self.updates)
 
-    def render(self, width, height):
+    def updates(self, bank):
+        previous = self.bank_selections[bank]
+        self.bank_selections[bank] = self.cursor, self.playing, self.shuffle
+        return (tuple(self.regions(width, height, previous)) for width, height in self.layouts)
+
+    def glyph_rows(self, ink, paper, scale):
+        key = ink, paper, scale
+        if key not in self.glyphs:
+            patterns = tuple(b"".join((ink if mask & (16 >> column) else paper) * scale
+                                      for column in range(5)) + paper * scale
+                             for mask in range(32))
+            self.glyphs[key] = tuple(
+                tuple(patterns[self.font[char * 8 + row] & 31] for char in range(32, 127))
+                for row in range(7)
+            )
+        return self.glyphs[key]
+
+    def regions(self, width, height, previous):
         scale = 2 if width >= 640 else 1
         margin = 13 * scale
         stride = width * 2
@@ -361,20 +408,14 @@ class TrackList:
         text_color = b"\x9e\xf7"
         muted = b"\x38\xd7"
         cyan = b"\x5f\xc7"
-        frame = bytearray(background * width * height)
+        old_cursor, old_playing, old_shuffle = previous or (None, None, None)
 
-        def fill(top, bottom, color):
-            frame[top * stride:bottom * stride] = color * width * (bottom - top)
-
-        def text(top, label, ink, paper):
+        def draw(frame, top, label, ink, paper):
             if len(label) > columns:
                 label = label[:columns - 3] + "..."
-            for y in range(7):
-                row = b"".join(
-                    (b"".join((ink if self.font[ord(char) * 8 + y] & (16 >> column)
-                               else paper) * scale for column in range(5)) + paper * scale)
-                    for char in label
-                )
+            codes = [ord(char) - 32 for char in label]
+            for y, glyphs in enumerate(self.glyph_rows(ink, paper, scale)):
+                row = b"".join(glyphs[code] for code in codes)
                 for replica in range(scale):
                     start = (top + y * scale + replica) * stride + 2 * margin
                     frame[start:start + len(row)] = row
@@ -384,24 +425,41 @@ class TrackList:
         step = 11 * scale
         page_size = (footer - top - 4 * scale) // step
         page_start = self.cursor // page_size * page_size
-        page_end = min(len(self.names), page_start + page_size)
+        if previous is None:
+            yield 0, background * width * height
 
-        fill(0, 30 * scale, panel)
-        text(7 * scale, "FM MIDI", cyan, panel)
-        text(19 * scale, "Playing: " + self.names[self.playing], text_color, panel)
-        for index in range(page_start, page_end):
-            y = top + (index - page_start) * step
-            paper = highlight if index == self.cursor else background
-            if index == self.cursor:
-                fill(y - scale, y + 8 * scale, paper)
-            marker = "> " if index == self.playing else "  "
-            text(y, marker + self.names[index], cyan if index == self.playing else text_color, paper)
+        if self.playing != old_playing:
+            header = bytearray(panel * width * 30 * scale)
+            draw(header, 7 * scale, "FM MIDI", cyan, panel)
+            draw(header, 19 * scale, "Playing: " + self.names[self.playing], text_color, panel)
+            yield 0, header
 
-        fill(footer, height, panel)
-        controls = "PGUP / PGDN: SELECT   ENTER: PLAY"
-        position = f"{self.cursor + 1}/{len(self.names)}"
-        text(footer + 4 * scale, controls.ljust(columns - len(position)) + position, muted, panel)
-        return frame
+        if old_cursor is None or old_cursor // page_size != self.cursor // page_size:
+            changed = range(page_start, page_start + page_size)
+        else:
+            changed = sorted({index for index in (self.cursor, old_cursor, self.playing, old_playing)
+                              if index is not None and page_start <= index < page_start + page_size
+                              and ((index == self.cursor) != (index == old_cursor) or
+                                   (index == self.playing) != (index == old_playing))})
+        for index in changed:
+            y = top + (index - page_start) * step - scale
+            row = bytearray(background * width * step)
+            if index < len(self.names):
+                paper = highlight if index == self.cursor else background
+                if index == self.cursor:
+                    row[:9 * stride * scale] = highlight * width * (9 * scale)
+                marker = "> " if index == self.playing else "  "
+                draw(row, scale, marker + self.names[index], cyan if index == self.playing else text_color, paper)
+            yield y * stride, row
+
+        if self.cursor != old_cursor or self.shuffle != old_shuffle:
+            status = bytearray(panel * width * (height - footer))
+            controls = "PGUP/PGDN SELECT  ENTER PLAY  R SHUFFLE"
+            if self.shuffle:
+                controls += " ON"
+            position = f"{self.cursor + 1}/{len(self.names)}"
+            draw(status, 4 * scale, controls.ljust(columns - len(position)) + position, muted, panel)
+            yield footer * stride, status
 
 
 class MusicPlayer:
@@ -495,13 +553,13 @@ class MusicPlayer:
             messages = list(self.events_for(0 if self.controls else timeout))
             messages.extend(self.controls)
             self.controls.clear()
-            if self.track_list is not None and self.track_list.choice is not None:
-                choice, self.track_list.choice = self.track_list.choice, None
+            choice = self.track_list.take_choice() if self.track_list is not None else None
+            if choice is not None:
                 self.controls.extend(message for message in messages if message in (b"mute", b"unmute"))
                 return choice - track_index
             for message in messages:
                 if message == b"@P 0" or message == b"next":
-                    return 1
+                    return self.advance_step(track_index)
                 if message == b"previous":
                     return -1
                 if message == b"pause":
@@ -517,7 +575,10 @@ class MusicPlayer:
                 slideshow.show_due()
             if not self.paused and time.monotonic() >= deadline:
                 print("Music track exceeded its indexed duration", file=sys.stderr, flush=True)
-                return 1
+                return self.advance_step(track_index)
+
+    def advance_step(self, track_index):
+        return self.track_list.next_track(track_index) - track_index if self.track_list is not None else 1
 
     def close(self):
         self.events.close()
@@ -639,7 +700,7 @@ def play_channel(args, tracks, elapsed_ms):
             if args.folder.name == TRACK_LIST_CHANNEL:
                 port = stack.enter_context(open_image_controls(TRACK_LIST_CONTROL))
                 port.setblocking(False)
-                layouts, publish = open_art_display(stack, args)
+                layouts, publish = open_art_display(stack, args, partial=True)
                 track_list = TrackList(tracks, layouts, publish)
                 track_list.on_track(track_index)
                 display_event = "track-list"
