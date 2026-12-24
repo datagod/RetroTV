@@ -316,13 +316,25 @@ bool mount_movie(const char* requested)
     user_io_bufferinvalidate(0);
     return user_io_file_mount(canonical, 0, 0, 0, true) != 0;
 }
-} // namespace
-
-bool retrotv_keyboard(uint16_t key, int press)
+bool retrotv_enabled()
 {
     static const bool enabled = !strcasecmp(core_filename(), "RetroTV.mgl") ||
                                 !strcasecmp(core_filename(), "RetroTV.rbf");
-    if (!enabled) return false;
+    return enabled;
+}
+} // namespace
+
+bool retrotv_volume(int volume)
+{
+    if (!retrotv_enabled() || user_io_osd_is_visible()) return false;
+    // MiSTer stores attenuation. Reserve zero for mute.
+    const char packet[] = { 'v', static_cast<char>((volume & 0x10) ? 0 : 8 - (volume & 7)) };
+    return send_control(packet, sizeof(packet), scene_socket);
+}
+
+bool retrotv_keyboard(uint16_t key, int press)
+{
+    if (!retrotv_enabled()) return false;
     if (key == KEY_HOME || key == KEY_END) {
         if (press) set_volume(key == KEY_HOME ? 1 : -1);
         return true;

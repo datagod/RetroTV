@@ -17,6 +17,16 @@ the Main source root. With the Arm GNU Toolchain
 `10.2-2020.11` for `arm-none-linux-gnueabihf` on PATH, run `make`
 in that directory. The build writes `bin/MiSTer`.
 
+## TV frame compositor
+
+From the repository root, use the same ARM toolchain to build the shared library
+before packaging. RetroTV falls back to its Python renderer if the library is missing.
+
+~~~sh
+mkdir -p dist
+arm-none-linux-gnueabihf-gcc -O3 -mcpu=cortex-a9 -mfpu=neon -mfloat-abi=hard -fPIC -shared -s RetroTV/retrotv_overlay.c -o dist/retrotv_overlay.so
+~~~
+
 ## FM MIDI library
 
 With CMake, make, curl, and the ARM toolchain on PATH, run this on Linux or WSL.
