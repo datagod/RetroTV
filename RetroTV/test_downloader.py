@@ -23,7 +23,7 @@ class DownloaderTests(unittest.TestCase):
                 bundle.writestr(name, name.encode())
 
     def test_database(self):
-        db = generate(self.archive, "v0.2.0")
+        db = generate(self.archive, "retrotv-v0.2.0")
         publish(db, self.card)
         with ZipFile(self.card / "db.json.zip") as bundle:
             self.assertEqual(bundle.read("db.json"), (self.card / "db.json").read_bytes())
@@ -32,7 +32,7 @@ class DownloaderTests(unittest.TestCase):
                          [f"[{DB_ID}]", f"db_url = {DB_URL}"])
         archive = db["archives"]["retrotv"]
         asset = archive["archive_file"]
-        self.assertIn("/download/v0.2.0/RetroTV-mister.zip", asset["url"])
+        self.assertIn("/download/retrotv-v0.2.0/RetroTV-mister.zip", asset["url"])
         self.assertEqual(asset["hash"], hashlib.md5(self.archive.read_bytes()).hexdigest())
         summary = archive["summary_inline"]
         for dest, entry in summary["files"].items():
@@ -55,7 +55,7 @@ class DownloaderTests(unittest.TestCase):
         with ZipFile(self.archive, "a") as bundle:
             bundle.writestr("payload/linux/user-startup.sh", "bad")
         with self.assertRaises(ValueError):
-            generate(self.archive, "v0.2.0")
+            generate(self.archive, "retrotv-v0.2.0")
 
     def test_setup(self):
         ini = self.card / "MiSTer.ini"

@@ -25,8 +25,8 @@ def fingerprint(stream):
 
 
 def generate(archive, tag):
-    if not re.fullmatch(r"v\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?", tag):
-        raise ValueError("Use a concrete release tag such as v0.2.0")
+    if not re.fullmatch(r"(?:retrotv-)?v\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?", tag):
+        raise ValueError("Use a concrete release tag such as retrotv-v0.2.0")
     if not re.fullmatch(r"RetroTV(?:-[A-Za-z0-9._-]+)?-mister\.zip", archive.name):
         raise ValueError("Expected RetroTV-mister.zip or RetroTV-<version>-mister.zip")
     with archive.open("rb") as stream:

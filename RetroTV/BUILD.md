@@ -58,21 +58,22 @@ Makefile and license, and GitHub's tagged RetroTV source archive.
 ## Publish the Downloader database
 
 Test the extracted payload on hardware before tagging. Use the matching
-source checkout and the exact final ZIP bytes. Never replace an asset in
+source checkout and the exact final ZIP bytes. Use the retrotv- tag prefix to avoid inherited Media Player tags.
+Never replace an asset in
 place. The Main patch and mount helper contain no legacy runtime paths.
 Use a Main built with the audio.cpp volume hook and matching retrotv_mount.cpp.
 Older builds need a local rebuild to display the volume meter.
 
 1. Run `python3 -m unittest discover -s RetroTV`. Package as above and upload
    `RetroTV-mister.zip` (or `RetroTV-<version>-mister.zip`) to a release
-   such as `v0.2.0`, along with the corresponding sources.
+   such as `retrotv-v0.2.0`, along with the corresponding sources.
 2. Run the following from the repository root, substituting the actual
    tag and filename. The generator indexes only the expected payload from
    that checkout. It hashes the ZIP and individual files, and protects
    existing channel files with `overwrite=false`.
 
    ```sh
-   python3 RetroTV/generate_db.py dist/RetroTV-mister.zip v0.2.0
+   python3 RetroTV/generate_db.py dist/RetroTV-mister.zip retrotv-v0.2.0
    ```
 
 3. Verify the published asset URL and hash against
