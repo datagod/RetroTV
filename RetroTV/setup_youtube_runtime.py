@@ -7,7 +7,7 @@ import shutil
 import struct
 import sys
 
-DIRECTORY = Path("/media/fat/linux/yt")
+DIRECTORY = Path("/media/fat/.rtv-yt")
 LOADER = Path("/lib/ld-linux-armhf.so.3")
 LIBRARIES = (
     "libatomic.so.1", "libc.so.6", "libdl.so.2", "libgcc_s.so.1", "libm.so.6",

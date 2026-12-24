@@ -1,33 +1,49 @@
 # Install RetroTV on MiSTer
 
-## Download and install
+## Install with Downloader
 
-1. Download the `RetroTV-*-mister.zip` asset from the
-   [latest RetroTV release](https://github.com/datagod/RetroTV/releases/latest).
-2. Extract it into a new `RetroTV-Install` folder at the root of your MiSTer SD
-   card. Inside it you should see `install.py` and `payload`. You can do this
-   over the MiSTer file share or with the SD card in your computer.
-3. On the MiSTer Linux console or over SSH, run:
+Use a DE10-Nano or compatible Cyclone V MiSTer, current MiSTer Linux,
+Python 3.9 or newer, and a current Downloader with drop-in and selective ZIP
+support. Set HDMI to **1920×1080** for cabinet views. Music and slideshows use
+`mpg123`, `libmpg123.so.0`, and `libImlib2.so.1`. Online channels need a
+working network and an accurate clock. FFmpeg, yt-dlp and Node.js are optional
+for streaming. Local video needs only MPEG-2/MP2 `.mpg` files.
 
-   ```sh
-   cd /media/fat/RetroTV-Install
-   python3 install.py
-   ```
-4. Reboot the MiSTer. In the core menu, open **Other → RetroTV**. Set your
-   MiSTer HDMI output to 1920×1080 for the native-size cabinet view.
+1. Once the [database](https://raw.githubusercontent.com/datagod/RetroTV/db/db.json.zip)
+   is published, download the raw [downloader_retrotv.ini](downloader_retrotv.ini)
+   file. Copy it to `/media/fat/downloader_retrotv.ini` at the SD root.
+   Leave `downloader.ini` alone. Use only one RetroTV subscription.
+2. From the MiSTer menu, run **Scripts → update** or **update_all** with
+   Downloader enabled. Wait for a successful download.
+3. Run **Scripts → retrotv_setup** (`Scripts/retrotv_setup.sh`). This is also
+   required once when upgrading from the old ZIP layout. No SSH login is needed.
+4. Reboot, then open **Other → RetroTV**. For later updates, exit RetroTV,
+   run the updater again and reboot to reload the controller.
 
-Use a DE10-Nano or compatible Cyclone V MiSTer with an up-to-date Linux
-image and Python 3.9 or newer. The music and slideshow features use the
-MiSTer Linux versions of `mpg123`, `libmpg123.so.0`, and
-`libImlib2.so.1`. An Internet connection and accurate system clock are
-needed for the channels that fetch live data.
+Setup sets `main=MiSTer_RetroTV` under `[RetroTV]` in `MiSTer.ini` and
+starts `Scripts/.config/retrotv/retrotv-menu.sh` through `linux/user-startup.sh`.
+It replaces the previous installer's startup command. It leaves the stock
+`MiSTer` executable and old runtime files in place. Each existing configuration
+file that changes gets a timestamped `.retrotv-*.bak` copy beside it.
+Running setup again with no changes creates no additional backups.
 
-The installer adds the launcher and core, installs a RetroTV-specific Main
-binary and startup helper, and creates the six information channels. It
-preserves existing media, channel settings, and other startup entries.
-When it changes an existing `MiSTer.ini` or `linux/user-startup.sh`, it
-saves the previous file with a `.retrotv.bak` suffix. For an upgrade, return to the MiSTer menu first.
-Then use the new ZIP and follow the same steps.
+## Disable or revert
+
+Run **Scripts → retrotv_remove** before removing any program files. This
+removes the managed Main setting and startup command. Remove the drop-in
+and reboot. Media and downloaded files remain on disk. For an exact rollback,
+restore the matching pre-setup backups over the originals, checking for any
+later edits first. If you previously used the ZIP installer, restore its matching
+core and launcher too.
+
+## Offline installation
+
+Extract the release ZIP to a temporary folder on your computer. Copy the
+**contents** of `payload/` to the SD root, including hidden directories.
+Back up existing channels first and skip your customized channel files
+when copying. Follow steps 3 and 4 above. This method also works for
+testing a candidate before publication. Existing console users can still
+run `python3 install.py` from the extracted release on MiSTer.
 
 ## Add your own channels
 
@@ -88,7 +104,7 @@ Telnet sends keystrokes, including passwords, in plaintext.
 The MiSTer decodes the 568×320 feed and targets 30 fps in the standard
 cabinet view. Audio drives playback timing, and late video frames are
 skipped. Install an ARMv7 Linux FFmpeg build
-with the H.264 and AAC decoders at `/media/fat/linux/retrotv-ffmpeg`,
+with the H.264 and AAC decoders at `/media/fat/Scripts/.config/retrotv/retrotv-ffmpeg`,
 or provide `ffmpeg` on the MiSTer's PATH. The
 [ARM hard-float static build](https://johnvansickle.com/ffmpeg/) is one
 option. Make the file executable on Linux if needed.
@@ -104,12 +120,12 @@ while the channel stays tuned.
 
 1. Install the ARM FFmpeg used by CH 25.
 2. Extract the official [yt-dlp ARMv7 directory build](https://github.com/yt-dlp/yt-dlp/releases/latest)
-   (`yt-dlp_linux_armv7l.zip`) into `/media/fat/linux/yt/`, with the
+   (`yt-dlp_linux_armv7l.zip`) into `/media/fat/.rtv-yt/`, with the
    `yt-dlp_linux_armv7l` executable and its `_internal` folder side by side.
 3. Copy the executable `node` from the
    [Node.js 22 Linux ARMv7 release](https://nodejs.org/en/download/archive/v22)
-   into the same directory.
-4. On the MiSTer, run `python3 /media/fat/linux/setup_youtube_runtime.py`
+   into the same directory. Use fresh executables when migrating from the old layout.
+4. Run **Scripts → retrotv_setup** again
    to prepare the tools for the restricted playback account. Run it again
    after replacing either executable or updating the MiSTer's Linux system.
 

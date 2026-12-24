@@ -10,7 +10,7 @@ from urllib.request import Request, urlopen
 
 CARD_ROOT = Path("/media/fat")
 CHANNELS = CARD_ROOT / "games/RetroTV/channels"
-CERTIFICATE = CARD_ROOT / "linux/retrotv-news-ca.pem"
+CERTIFICATE = CARD_ROOT / "Scripts/.config/retrotv/retrotv-news-ca.pem"
 CHANNEL_NAME = "CH 0 - Test Cards"
 USER_AGENT = "RetroTV-TestCards/1.0 (https://github.com/datagod/RetroTV)"
 MAX_IMAGE_BYTES = 4 * 1024 * 1024

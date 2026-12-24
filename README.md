@@ -13,6 +13,22 @@ directly. A channel with multiple videos shows a random test card for
 [Artwork ZIP](https://github.com/datagod/RetroTV/releases/download/retrotv-media-2026-12-08/RetroTV-Artwork.zip) ·
 [Five-minute Fireplace clip](https://github.com/datagod/RetroTV/releases/download/retrotv-media-2026-12-08/RetroTV-Fireplace.mpg)
 
+## Install with Downloader or Update All
+
+Once the [RetroTV database](https://raw.githubusercontent.com/datagod/RetroTV/db/db.json.zip)
+is published, save [downloader_retrotv.ini](downloader_retrotv.ini) at the SD
+card root. Run **update** or **update_all**, then **Scripts → retrotv_setup**
+once. Reboot and select **Other → RetroTV**. Keep the drop-in for future
+updates. This direct subscription works independently of a MultiDatabases listing.
+
+Use a DE10-Nano or compatible Cyclone V MiSTer with current Linux and
+Python 3.9+. Cabinet views require 1080p HDMI. For video, supply progressive
+MPEG-2 Program Stream `.mpg` files with MP2 audio. FFmpeg is optional for
+live streams. YouTube channels also need yt-dlp and Node.js.
+See [installation and removal](INSTALL.md) for details.
+
+## Cabinet views
+
 On 1080p HDMI, RetroTV opens on a late-1980s Trinitron XBR-inspired set.
 The tube opening displays a 720×480 picture pixel-for-pixel. Up and Down
 cycle through 30 cabinet views, including full-height FPGATron and Bubbatron
