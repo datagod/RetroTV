@@ -4,9 +4,9 @@
       "archive_file": {
         "hash": "858128ac17b66459ab1d3822d1bf57fc",
         "size": 431662905,
-        "url": "https://github.com/datagod/RetroTV/releases/download/v0.2.0/RetroTV-v0.2.0-mister.zip"
+        "url": "https://github.com/datagod/RetroTV/releases/download/retrotv-v0.2.0/RetroTV-v0.2.0-mister.zip"
       },
-      "description": "RetroTV v0.2.0",
+      "description": "RetroTV retrotv-v0.2.0",
       "extract": "selective",
       "format": "zip",
       "summary_inline": {
@@ -1980,6 +1980,6 @@
   "files": {},
   "folders": {},
   "tag_dictionary": {},
-  "timestamp": 1798085907,
+  "timestamp": 1798086777,
   "v": 1
 }
