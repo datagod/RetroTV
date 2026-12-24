@@ -1,0 +1,1985 @@
+{
+  "archives": {
+    "retrotv": {
+      "archive_file": {
+        "hash": "858128ac17b66459ab1d3822d1bf57fc",
+        "size": 431662905,
+        "url": "https://github.com/datagod/RetroTV/releases/download/v0.2.0/RetroTV-v0.2.0-mister.zip"
+      },
+      "description": "RetroTV v0.2.0",
+      "extract": "selective",
+      "format": "zip",
+      "summary_inline": {
+        "files": {
+          "MiSTer_RetroTV": {
+            "arc_at": "payload/MiSTer_RetroTV",
+            "arc_id": "retrotv",
+            "hash": "04c6fe3ea590acd3b92e99df30153327",
+            "overwrite": true,
+            "size": 1330388
+          },
+          "Scripts/.config/retrotv/assets/SourceSans3-LICENSE.md": {
+            "arc_at": "payload/Scripts/.config/retrotv/assets/SourceSans3-LICENSE.md",
+            "arc_id": "retrotv",
+            "hash": "dd4766f8be6067cac718e38bd2890ec1",
+            "overwrite": true,
+            "size": 4485
+          },
+          "Scripts/.config/retrotv/assets/SourceSans3-Regular.ttf": {
+            "arc_at": "payload/Scripts/.config/retrotv/assets/SourceSans3-Regular.ttf",
+            "arc_id": "retrotv",
+            "hash": "c056d313af09e05a5912778e0834bece",
+            "overwrite": true,
+            "size": 431196
+          },
+          "Scripts/.config/retrotv/assets/music-stock.png": {
+            "arc_at": "payload/Scripts/.config/retrotv/assets/music-stock.png",
+            "arc_id": "retrotv",
+            "hash": "47f251b85912636be7e3ab43c843050a",
+            "overwrite": true,
+            "size": 2225982
+          },
+          "Scripts/.config/retrotv/assets/terminal-font-8x16.c": {
+            "arc_at": "payload/Scripts/.config/retrotv/assets/terminal-font-8x16.c",
+            "arc_id": "retrotv",
+            "hash": "89d4be9c384d9e2e2a3c7c0b9917ae1f",
+            "overwrite": true,
+            "size": 96245
+          },
+          "Scripts/.config/retrotv/assets/terminal-font-COPYING": {
+            "arc_at": "payload/Scripts/.config/retrotv/assets/terminal-font-COPYING",
+            "arc_id": "retrotv",
+            "hash": "570a9b3749dd0463a1778803b12a6dce",
+            "overwrite": true,
+            "size": 17984
+          },
+          "Scripts/.config/retrotv/assets/test-card-stock.png": {
+            "arc_at": "payload/Scripts/.config/retrotv/assets/test-card-stock.png",
+            "arc_id": "retrotv",
+            "hash": "9f0a6977954fb3a6f5ce138ab1d88e77",
+            "overwrite": true,
+            "size": 8165
+          },
+          "Scripts/.config/retrotv/astronomy_engine-2.1.19-py3-none-any.whl": {
+            "arc_at": "payload/Scripts/.config/retrotv/astronomy_engine-2.1.19-py3-none-any.whl",
+            "arc_id": "retrotv",
+            "hash": "b03fff7ad103f5bebc8a2caafabdcb89",
+            "overwrite": true,
+            "size": 155449
+          },
+          "Scripts/.config/retrotv/install.py": {
+            "arc_at": "payload/Scripts/.config/retrotv/install.py",
+            "arc_id": "retrotv",
+            "hash": "27fa5a3f6631a606c62c8239ec3e95d9",
+            "overwrite": true,
+            "size": 7060
+          },
+          "Scripts/.config/retrotv/libADLMIDI.so": {
+            "arc_at": "payload/Scripts/.config/retrotv/libADLMIDI.so",
+            "arc_id": "retrotv",
+            "hash": "821158ec37bcff2916ac078c72e65bf0",
+            "overwrite": true,
+            "size": 478172
+          },
+          "Scripts/.config/retrotv/pyte-0.8.2-py3-none-any.whl": {
+            "arc_at": "payload/Scripts/.config/retrotv/pyte-0.8.2-py3-none-any.whl",
+            "arc_id": "retrotv",
+            "hash": "ed593066f7990016efe4f597395a9cc3",
+            "overwrite": true,
+            "size": 31627
+          },
+          "Scripts/.config/retrotv/retrotv-broadcast.py": {
+            "arc_at": "payload/Scripts/.config/retrotv/retrotv-broadcast.py",
+            "arc_id": "retrotv",
+            "hash": "98ae0e5a76f87be300e83fee7d56fee0",
+            "overwrite": true,
+            "size": 36561
+          },
+          "Scripts/.config/retrotv/retrotv-menu.sh": {
+            "arc_at": "payload/Scripts/.config/retrotv/retrotv-menu.sh",
+            "arc_id": "retrotv",
+            "hash": "44d26908ae9f873a540d0304cbf54670",
+            "overwrite": true,
+            "size": 8172
+          },
+          "Scripts/.config/retrotv/retrotv-music.py": {
+            "arc_at": "payload/Scripts/.config/retrotv/retrotv-music.py",
+            "arc_id": "retrotv",
+            "hash": "5760ea2994d19307bf2ac5cb6d84900c",
+            "overwrite": true,
+            "size": 36612
+          },
+          "Scripts/.config/retrotv/retrotv-news-ca.pem": {
+            "arc_at": "payload/Scripts/.config/retrotv/retrotv-news-ca.pem",
+            "arc_id": "retrotv",
+            "hash": "49555e375bd61d74f1b5c466a503751f",
+            "overwrite": true,
+            "size": 200116
+          },
+          "Scripts/.config/retrotv/retrotv-news-font.mem": {
+            "arc_at": "payload/Scripts/.config/retrotv/retrotv-news-font.mem",
+            "arc_id": "retrotv",
+            "hash": "47b2587338b66816a3c77c581f6fe38c",
+            "overwrite": true,
+            "size": 12356
+          },
+          "Scripts/.config/retrotv/retrotv-news.py": {
+            "arc_at": "payload/Scripts/.config/retrotv/retrotv-news.py",
+            "arc_id": "retrotv",
+            "hash": "5a67c11d39306f806be6cb85682520da",
+            "overwrite": true,
+            "size": 35590
+          },
+          "Scripts/.config/retrotv/retrotv_artwork.py": {
+            "arc_at": "payload/Scripts/.config/retrotv/retrotv_artwork.py",
+            "arc_id": "retrotv",
+            "hash": "966c291bf3401070963b735039055a6a",
+            "overwrite": true,
+            "size": 5365
+          },
+          "Scripts/.config/retrotv/retrotv_clock.py": {
+            "arc_at": "payload/Scripts/.config/retrotv/retrotv_clock.py",
+            "arc_id": "retrotv",
+            "hash": "3b4b2ef266fbfa90893c0760f8e0a9c3",
+            "overwrite": true,
+            "size": 9367
+          },
+          "Scripts/.config/retrotv/retrotv_daily.py": {
+            "arc_at": "payload/Scripts/.config/retrotv/retrotv_daily.py",
+            "arc_id": "retrotv",
+            "hash": "3c4b5bf797f62d5625f4f05c3964a969",
+            "overwrite": true,
+            "size": 2239
+          },
+          "Scripts/.config/retrotv/retrotv_guide.py": {
+            "arc_at": "payload/Scripts/.config/retrotv/retrotv_guide.py",
+            "arc_id": "retrotv",
+            "hash": "43f908ce4b1a15322f9f6f19e04c3b9c",
+            "overwrite": true,
+            "size": 5813
+          },
+          "Scripts/.config/retrotv/retrotv_guide_art.py": {
+            "arc_at": "payload/Scripts/.config/retrotv/retrotv_guide_art.py",
+            "arc_id": "retrotv",
+            "hash": "0432fe81c0c3e11a2398425bb8123f17",
+            "overwrite": true,
+            "size": 4895
+          },
+          "Scripts/.config/retrotv/retrotv_live.py": {
+            "arc_at": "payload/Scripts/.config/retrotv/retrotv_live.py",
+            "arc_id": "retrotv",
+            "hash": "8b5830c557727e1bb6ca82c4eb769a72",
+            "overwrite": true,
+            "size": 18368
+          },
+          "Scripts/.config/retrotv/retrotv_loading.py": {
+            "arc_at": "payload/Scripts/.config/retrotv/retrotv_loading.py",
+            "arc_id": "retrotv",
+            "hash": "919804f44e5994ae65bfe13568e798ab",
+            "overwrite": true,
+            "size": 964
+          },
+          "Scripts/.config/retrotv/retrotv_midi.py": {
+            "arc_at": "payload/Scripts/.config/retrotv/retrotv_midi.py",
+            "arc_id": "retrotv",
+            "hash": "7708b968062eb00a80a7538e00a95e24",
+            "overwrite": true,
+            "size": 7984
+          },
+          "Scripts/.config/retrotv/retrotv_moon.py": {
+            "arc_at": "payload/Scripts/.config/retrotv/retrotv_moon.py",
+            "arc_id": "retrotv",
+            "hash": "4e340d73fca8f1d308a0e5c963b3713a",
+            "overwrite": true,
+            "size": 17641
+          },
+          "Scripts/.config/retrotv/retrotv_overlay.so": {
+            "arc_at": "payload/Scripts/.config/retrotv/retrotv_overlay.so",
+            "arc_id": "retrotv",
+            "hash": "2c7623e446f15b6a36cea14c54793954",
+            "overwrite": true,
+            "size": 5444
+          },
+          "Scripts/.config/retrotv/retrotv_scenes.py": {
+            "arc_at": "payload/Scripts/.config/retrotv/retrotv_scenes.py",
+            "arc_id": "retrotv",
+            "hash": "02defcd5ba43ddd647b709f3c0dbee49",
+            "overwrite": true,
+            "size": 29619
+          },
+          "Scripts/.config/retrotv/retrotv_screenshots.py": {
+            "arc_at": "payload/Scripts/.config/retrotv/retrotv_screenshots.py",
+            "arc_id": "retrotv",
+            "hash": "6ad0b98288cace31a2f2225034beee72",
+            "overwrite": true,
+            "size": 6532
+          },
+          "Scripts/.config/retrotv/retrotv_space.py": {
+            "arc_at": "payload/Scripts/.config/retrotv/retrotv_space.py",
+            "arc_id": "retrotv",
+            "hash": "acd73f2d4a426eff4ff67caec8ef2b47",
+            "overwrite": true,
+            "size": 9484
+          },
+          "Scripts/.config/retrotv/retrotv_stats.py": {
+            "arc_at": "payload/Scripts/.config/retrotv/retrotv_stats.py",
+            "arc_id": "retrotv",
+            "hash": "10d27ef658ba7402c942262ccada0e55",
+            "overwrite": true,
+            "size": 4851
+          },
+          "Scripts/.config/retrotv/retrotv_telnet.py": {
+            "arc_at": "payload/Scripts/.config/retrotv/retrotv_telnet.py",
+            "arc_id": "retrotv",
+            "hash": "4b78f69fde1f6e4d863b8e856da57e23",
+            "overwrite": true,
+            "size": 28540
+          },
+          "Scripts/.config/retrotv/retrotv_twingalaxies.py": {
+            "arc_at": "payload/Scripts/.config/retrotv/retrotv_twingalaxies.py",
+            "arc_id": "retrotv",
+            "hash": "fff6d3f1fb2af4af91f4eb2b5e9b3d99",
+            "overwrite": true,
+            "size": 6180
+          },
+          "Scripts/.config/retrotv/retrotv_watch.py": {
+            "arc_at": "payload/Scripts/.config/retrotv/retrotv_watch.py",
+            "arc_id": "retrotv",
+            "hash": "1330fcdcfeb21990d83b4aaad80cff2b",
+            "overwrite": true,
+            "size": 7341
+          },
+          "Scripts/.config/retrotv/retrotv_weather.py": {
+            "arc_at": "payload/Scripts/.config/retrotv/retrotv_weather.py",
+            "arc_id": "retrotv",
+            "hash": "afb57d63ec0e8618c9fa7a48adb14198",
+            "overwrite": true,
+            "size": 12712
+          },
+          "Scripts/.config/retrotv/retrotv_youtube.py": {
+            "arc_at": "payload/Scripts/.config/retrotv/retrotv_youtube.py",
+            "arc_id": "retrotv",
+            "hash": "1f18fa06cad9c32567352f0d4556d384",
+            "overwrite": true,
+            "size": 8962
+          },
+          "Scripts/.config/retrotv/setup_youtube_runtime.py": {
+            "arc_at": "payload/Scripts/.config/retrotv/setup_youtube_runtime.py",
+            "arc_id": "retrotv",
+            "hash": "f424762e6b89b15b62fff6a49ead0f5a",
+            "overwrite": true,
+            "size": 2884
+          },
+          "Scripts/.config/retrotv/telnetlib3-2.0.8-py2.py3-none-any.whl": {
+            "arc_at": "payload/Scripts/.config/retrotv/telnetlib3-2.0.8-py2.py3-none-any.whl",
+            "arc_id": "retrotv",
+            "hash": "7e27fb3f44293c2a53a6362a55587d4c",
+            "overwrite": true,
+            "size": 109725
+          },
+          "Scripts/.config/retrotv/wcwidth-0.2.13-py2.py3-none-any.whl": {
+            "arc_at": "payload/Scripts/.config/retrotv/wcwidth-0.2.13-py2.py3-none-any.whl",
+            "arc_id": "retrotv",
+            "hash": "2b07fcb913ba83b534f09f3d1959d5d0",
+            "overwrite": true,
+            "size": 34166
+          },
+          "Scripts/Analyze_RetroTV_Channels.sh": {
+            "arc_at": "payload/Scripts/Analyze_RetroTV_Channels.sh",
+            "arc_id": "retrotv",
+            "hash": "20a16540fc1658bfac610615b07d344c",
+            "overwrite": true,
+            "size": 185
+          },
+          "Scripts/retrotv_remove.sh": {
+            "arc_at": "payload/Scripts/retrotv_remove.sh",
+            "arc_id": "retrotv",
+            "hash": "4fc31f8cd5f22124cb3a51c25bb6117a",
+            "overwrite": true,
+            "size": 177
+          },
+          "Scripts/retrotv_setup.sh": {
+            "arc_at": "payload/Scripts/retrotv_setup.sh",
+            "arc_id": "retrotv",
+            "hash": "3692be8cd7adf8a5971ed897f485ff2c",
+            "overwrite": true,
+            "size": 366
+          },
+          "_Other/.retrotv/RetroTV.rbf": {
+            "arc_at": "payload/_Other/.retrotv/RetroTV.rbf",
+            "arc_id": "retrotv",
+            "hash": "295e54ccd6fc32a3e4b337cbcf0ee23f",
+            "overwrite": true,
+            "size": 4510388
+          },
+          "_Other/RetroTV.mgl": {
+            "arc_at": "payload/_Other/RetroTV.mgl",
+            "arc_id": "retrotv",
+            "hash": "f589ff2227ab9145939a06646c84f6cc",
+            "overwrite": true,
+            "size": 113
+          },
+          "games/RetroTV/backgrounds/crt-lounge.jpg": {
+            "arc_at": "payload/games/RetroTV/backgrounds/crt-lounge.jpg",
+            "arc_id": "retrotv",
+            "hash": "cdbedd71193e6e0bc7ad84c6e1e77b28",
+            "overwrite": true,
+            "size": 739837
+          },
+          "games/RetroTV/backgrounds/robs-crt-lounge-pinups.jpg": {
+            "arc_at": "payload/games/RetroTV/backgrounds/robs-crt-lounge-pinups.jpg",
+            "arc_id": "retrotv",
+            "hash": "218abb94bc1bc30a1c9a940442e659aa",
+            "overwrite": true,
+            "size": 1728982
+          },
+          "games/RetroTV/backgrounds/robs-crt-lounge.jpg": {
+            "arc_at": "payload/games/RetroTV/backgrounds/robs-crt-lounge.jpg",
+            "arc_id": "retrotv",
+            "hash": "038dc533d183ba99d3f7e0177f92b1e4",
+            "overwrite": true,
+            "size": 1073359
+          },
+          "games/RetroTV/channels/CH 12 - News/.retrotv-news": {
+            "arc_at": "payload/games/RetroTV/channels/CH 12 - News/.retrotv-news",
+            "arc_id": "retrotv",
+            "hash": "dfd2389339201898e778bbcc8796ff4a",
+            "overwrite": false,
+            "size": 15
+          },
+          "games/RetroTV/channels/CH 13 - Stock News/.retrotv-news": {
+            "arc_at": "payload/games/RetroTV/channels/CH 13 - Stock News/.retrotv-news",
+            "arc_id": "retrotv",
+            "hash": "72e6225074d4688085433eea256544e8",
+            "overwrite": false,
+            "size": 6
+          },
+          "games/RetroTV/channels/CH 14 - Weather/.retrotv-news": {
+            "arc_at": "payload/games/RetroTV/channels/CH 14 - Weather/.retrotv-news",
+            "arc_id": "retrotv",
+            "hash": "00911a23881e18e69eb3d6eb4ab92a0a",
+            "overwrite": false,
+            "size": 8
+          },
+          "games/RetroTV/channels/CH 15 - What's On Now/.retrotv-news": {
+            "arc_at": "payload/games/RetroTV/channels/CH 15 - What's On Now/.retrotv-news",
+            "arc_id": "retrotv",
+            "hash": "e52411d5573eb89b5c3126977950d3ef",
+            "overwrite": false,
+            "size": 6
+          },
+          "games/RetroTV/channels/CH 16 - Space Desk/.retrotv-news": {
+            "arc_at": "payload/games/RetroTV/channels/CH 16 - Space Desk/.retrotv-news",
+            "arc_id": "retrotv",
+            "hash": "f945ece6b359adf187927f1b8063610f",
+            "overwrite": false,
+            "size": 6
+          },
+          "games/RetroTV/channels/CH 17 - Moon/.retrotv-news": {
+            "arc_at": "payload/games/RetroTV/channels/CH 17 - Moon/.retrotv-news",
+            "arc_id": "retrotv",
+            "hash": "9d6c012707d45f6f3668e01f1eb3b5f5",
+            "overwrite": false,
+            "size": 5
+          },
+          "games/RetroTV/channels/CH 20 - MiSTer Stats/.retrotv-news": {
+            "arc_at": "payload/games/RetroTV/channels/CH 20 - MiSTer Stats/.retrotv-news",
+            "arc_id": "retrotv",
+            "hash": "646176042e218efe0275347b620b1059",
+            "overwrite": false,
+            "size": 6
+          },
+          "games/RetroTV/channels/CH 21 - MiSTer Watch/.retrotv-news": {
+            "arc_at": "payload/games/RetroTV/channels/CH 21 - MiSTer Watch/.retrotv-news",
+            "arc_id": "retrotv",
+            "hash": "304ef94fab147664935d018eebef27c5",
+            "overwrite": false,
+            "size": 6
+          },
+          "games/RetroTV/channels/CH 22 - Twin Galaxies/.retrotv-news": {
+            "arc_at": "payload/games/RetroTV/channels/CH 22 - Twin Galaxies/.retrotv-news",
+            "arc_id": "retrotv",
+            "hash": "d057e1de5526db18b13083a13bdb580a",
+            "overwrite": false,
+            "size": 14
+          },
+          "games/RetroTV/channels/CH 24 - Telnet/.retrotv-telnet": {
+            "arc_at": "payload/games/RetroTV/channels/CH 24 - Telnet/.retrotv-telnet",
+            "arc_id": "retrotv",
+            "hash": "4f14343af98375d95803a558e408b1f5",
+            "overwrite": false,
+            "size": 7
+          },
+          "games/RetroTV/channels/CH 25 - Multiplex.FM/.retrotv-live": {
+            "arc_at": "payload/games/RetroTV/channels/CH 25 - Multiplex.FM/.retrotv-live",
+            "arc_id": "retrotv",
+            "hash": "f0882ba8378226208c49d8fac28cfa4f",
+            "overwrite": false,
+            "size": 10
+          },
+          "games/RetroTV/channels/CH 26 - CineMood - Midnight Lounge/.retrotv-live": {
+            "arc_at": "payload/games/RetroTV/channels/CH 26 - CineMood - Midnight Lounge/.retrotv-live",
+            "arc_id": "retrotv",
+            "hash": "79e5c2d0c8d54a408512c3b16eaf6c9d",
+            "overwrite": false,
+            "size": 20
+          },
+          "games/RetroTV/channels/CH 27 - CineMood - Ghost Cafe of Paris/.retrotv-live": {
+            "arc_at": "payload/games/RetroTV/channels/CH 27 - CineMood - Ghost Cafe of Paris/.retrotv-live",
+            "arc_id": "retrotv",
+            "hash": "160aec0217c526d45690903bb7f1d05a",
+            "overwrite": false,
+            "size": 20
+          },
+          "games/RetroTV/channels/CH 28 - CineMood - Orbital Lounge/.retrotv-live": {
+            "arc_at": "payload/games/RetroTV/channels/CH 28 - CineMood - Orbital Lounge/.retrotv-live",
+            "arc_id": "retrotv",
+            "hash": "213f58f88f7c474399b4fc905960b77d",
+            "overwrite": false,
+            "size": 20
+          },
+          "games/RetroTV/channels/CH 29 - CineMood - Her Majesty's Service/.retrotv-live": {
+            "arc_at": "payload/games/RetroTV/channels/CH 29 - CineMood - Her Majesty's Service/.retrotv-live",
+            "arc_id": "retrotv",
+            "hash": "11757f16bda40fef5ecbf81b103e0faa",
+            "overwrite": false,
+            "size": 20
+          },
+          "games/RetroTV/channels/CH 30 - CineMood - Untouchable Department/.retrotv-live": {
+            "arc_at": "payload/games/RetroTV/channels/CH 30 - CineMood - Untouchable Department/.retrotv-live",
+            "arc_id": "retrotv",
+            "hash": "6909ef5ed4aea02354059b8cb3b0b93e",
+            "overwrite": false,
+            "size": 20
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/01 Christmas Village.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/01 Christmas Village.jpg",
+            "arc_id": "retrotv",
+            "hash": "5204be094d9a1f5af2e21afd39e9006c",
+            "overwrite": false,
+            "size": 260997
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/01 Joy To The World.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/01 Joy To The World.mp3",
+            "arc_id": "retrotv",
+            "hash": "595c6cb4fe3852f72a7bc4b5d9f2d0bd",
+            "overwrite": false,
+            "size": 2360448
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/01 [Choir] Good King Wenceslaus.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/01 [Choir] Good King Wenceslaus.mp3",
+            "arc_id": "retrotv",
+            "hash": "b8b210ac965d452f55a7364113c1a236",
+            "overwrite": false,
+            "size": 1879208
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/02 NYPL 1587022.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/02 NYPL 1587022.jpg",
+            "arc_id": "retrotv",
+            "hash": "f95a7cd91d74109dc35aaae8b3d299d2",
+            "overwrite": false,
+            "size": 740606
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/02 The First Noel.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/02 The First Noel.mp3",
+            "arc_id": "retrotv",
+            "hash": "73c46d314f84b1ea662cd4bb47615b14",
+            "overwrite": false,
+            "size": 5062464
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/02 [Airmen of Note] O Christmas Tree.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/02 [Airmen of Note] O Christmas Tree.mp3",
+            "arc_id": "retrotv",
+            "hash": "ce04a6df8ffd28a7a115af2e4d10f99a",
+            "overwrite": false,
+            "size": 13896194
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/02 [Choir] O Tannenbaum.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/02 [Choir] O Tannenbaum.mp3",
+            "arc_id": "retrotv",
+            "hash": "5452305f54852301619cb6c1f7261ef6",
+            "overwrite": false,
+            "size": 2241395
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/03 Hark The Herald Angels Sing Organ.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/03 Hark The Herald Angels Sing Organ.mp3",
+            "arc_id": "retrotv",
+            "hash": "ecfe5c35f3d50aacfe81bb39bbd3a1d3",
+            "overwrite": false,
+            "size": 2865600
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/03 NYPL 1586266.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/03 NYPL 1586266.jpg",
+            "arc_id": "retrotv",
+            "hash": "081423618522afed5c6296a6bdbc6ed8",
+            "overwrite": false,
+            "size": 663904
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/04 Away In A Manger.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/04 Away In A Manger.mp3",
+            "arc_id": "retrotv",
+            "hash": "b374ebb65683a46500c899cb33af897e",
+            "overwrite": false,
+            "size": 1798848
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/04 NYPL 1586588.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/04 NYPL 1586588.jpg",
+            "arc_id": "retrotv",
+            "hash": "e00980f4dcd8fba45247ac2f47c8cc7f",
+            "overwrite": false,
+            "size": 578447
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/04 [Choir] Angels We Have Heard on High.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/04 [Choir] Angels We Have Heard on High.mp3",
+            "arc_id": "retrotv",
+            "hash": "ecce8634d51c617bf75b9968e1d7c887",
+            "overwrite": false,
+            "size": 1000809
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/05 God Rest Ye Merry Gentlemen.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/05 God Rest Ye Merry Gentlemen.mp3",
+            "arc_id": "retrotv",
+            "hash": "2e89461ef32b99912fa4bfbf640b96a1",
+            "overwrite": false,
+            "size": 3377664
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/05 NYPL 1586612.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/05 NYPL 1586612.jpg",
+            "arc_id": "retrotv",
+            "hash": "13621ddcd940cca56f0fa17c946c0b42",
+            "overwrite": false,
+            "size": 574857
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/05 [Choir] Silent Night.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/05 [Choir] Silent Night.mp3",
+            "arc_id": "retrotv",
+            "hash": "198df0dba2c47523f7e55942e9ead45b",
+            "overwrite": false,
+            "size": 3703984
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/06 Angels From The Realms Of Glory.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/06 Angels From The Realms Of Glory.mp3",
+            "arc_id": "retrotv",
+            "hash": "b2df21b2fa8e2000abb540d4e546fd07",
+            "overwrite": false,
+            "size": 2268288
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/06 NYPL 1586378.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/06 NYPL 1586378.jpg",
+            "arc_id": "retrotv",
+            "hash": "7672eec09777f4103c7508197bc55256",
+            "overwrite": false,
+            "size": 683880
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/06 [Airmen of Note] We Three Kings.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/06 [Airmen of Note] We Three Kings.mp3",
+            "arc_id": "retrotv",
+            "hash": "7d6219af19cc4e361ece2a3e4c2feaac",
+            "overwrite": false,
+            "size": 14423865
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/07 It Came Upon A Midnight Clear.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/07 It Came Upon A Midnight Clear.mp3",
+            "arc_id": "retrotv",
+            "hash": "49e49b16b3f7d608e65a1c5cec603a64",
+            "overwrite": false,
+            "size": 2497536
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/07 NYPL 1585904.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/07 NYPL 1585904.jpg",
+            "arc_id": "retrotv",
+            "hash": "87a58bbf2f94380b64cd17a06b5ac39e",
+            "overwrite": false,
+            "size": 639471
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/07 [Choir] Fum Fum Fum.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/07 [Choir] Fum Fum Fum.mp3",
+            "arc_id": "retrotv",
+            "hash": "fbe3dd60eceea3149b31fe19a5717167",
+            "overwrite": false,
+            "size": 1198155
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/08 NYPL 1585502.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/08 NYPL 1585502.jpg",
+            "arc_id": "retrotv",
+            "hash": "b100fff816cd41ace7dc7aca9f2a27b4",
+            "overwrite": false,
+            "size": 504646
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/08 We Three Kings.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/08 We Three Kings.mp3",
+            "arc_id": "retrotv",
+            "hash": "723f742c5fb1155704bcd66ee76b533a",
+            "overwrite": false,
+            "size": 3731328
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/08 [Choir] This Endris Night.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/08 [Choir] This Endris Night.mp3",
+            "arc_id": "retrotv",
+            "hash": "e39b19aa1fec503eed230a569bf55d6b",
+            "overwrite": false,
+            "size": 5561335
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/09 NYPL 1587036.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/09 NYPL 1587036.jpg",
+            "arc_id": "retrotv",
+            "hash": "ac836ea019d6e5182fa5073a1ba829c5",
+            "overwrite": false,
+            "size": 612865
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/09 O Come All Ye Faithful.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/09 O Come All Ye Faithful.mp3",
+            "arc_id": "retrotv",
+            "hash": "24d5e40b272612cd776a91cf854ec378",
+            "overwrite": false,
+            "size": 2780352
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/09 [Airmen of Note] Away in a Manger.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/09 [Airmen of Note] Away in a Manger.mp3",
+            "arc_id": "retrotv",
+            "hash": "00e806a8d0ea7a7494cdaa41ca3f8c71",
+            "overwrite": false,
+            "size": 13601327
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/10 NYPL 1586794.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/10 NYPL 1586794.jpg",
+            "arc_id": "retrotv",
+            "hash": "98f46e1b539eabaa9f1900a23717bbf1",
+            "overwrite": false,
+            "size": 587013
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/10 What Child Is This.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/10 What Child Is This.mp3",
+            "arc_id": "retrotv",
+            "hash": "bdd90caaf8d30929611fca1ba838bd6c",
+            "overwrite": false,
+            "size": 1999296
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/10 [Choir] Hark the Herald Angels Sing.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/10 [Choir] Hark the Herald Angels Sing.mp3",
+            "arc_id": "retrotv",
+            "hash": "47e2c801ffc1c1b7b607fb245fa1fdd9",
+            "overwrite": false,
+            "size": 2784994
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/11 NYPL 1585582.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/11 NYPL 1585582.jpg",
+            "arc_id": "retrotv",
+            "hash": "596a9bb6ae6758171e31ce564fae00b8",
+            "overwrite": false,
+            "size": 545918
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/11 O Little Town Of Bethlehem.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/11 O Little Town Of Bethlehem.mp3",
+            "arc_id": "retrotv",
+            "hash": "54ad3c47bf1afb74dc2d0a7f5d4873fc",
+            "overwrite": false,
+            "size": 3313152
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/11 [Choir] A la Nanita Nana.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/11 [Choir] A la Nanita Nana.mp3",
+            "arc_id": "retrotv",
+            "hash": "beb2304c4d95764f62d7cad05bcf50a8",
+            "overwrite": false,
+            "size": 2395593
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/12 Angels We Have Heard On High Organ.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/12 Angels We Have Heard On High Organ.mp3",
+            "arc_id": "retrotv",
+            "hash": "d747b3f6fa7c5359db120fd0d4fcd6ae",
+            "overwrite": false,
+            "size": 3932352
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/12 NYPL 1587004.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/12 NYPL 1587004.jpg",
+            "arc_id": "retrotv",
+            "hash": "7f7d027a4a482a74ff9a8106ae47e37b",
+            "overwrite": false,
+            "size": 674275
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/12 [Airmen of Note] Hark, the Herald Angels Sing.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/12 [Airmen of Note] Hark, the Herald Angels Sing.mp3",
+            "arc_id": "retrotv",
+            "hash": "fb40201f58a0b05a9b762539a9aeabca",
+            "overwrite": false,
+            "size": 19111291
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/13 Good Christian Men Rejoice.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/13 Good Christian Men Rejoice.mp3",
+            "arc_id": "retrotv",
+            "hash": "b7fb482d8dc3417b30f547c8c45a8136",
+            "overwrite": false,
+            "size": 2029248
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/13 NYPL 1586608.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/13 NYPL 1586608.jpg",
+            "arc_id": "retrotv",
+            "hash": "263782118cc32300c020cd92a2c94107",
+            "overwrite": false,
+            "size": 655299
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/13 [Choir] Here We Come A-Wassailing.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/13 [Choir] Here We Come A-Wassailing.mp3",
+            "arc_id": "retrotv",
+            "hash": "f36001546ba187d27412d6f5cf244857",
+            "overwrite": false,
+            "size": 1435963
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/14 NYPL 1586242.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/14 NYPL 1586242.jpg",
+            "arc_id": "retrotv",
+            "hash": "305f6ccb954878808d22708ff2a1ddc7",
+            "overwrite": false,
+            "size": 456892
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/14 O Holy Night.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/14 O Holy Night.mp3",
+            "arc_id": "retrotv",
+            "hash": "153471de0267f19f0cc663268826d877",
+            "overwrite": false,
+            "size": 4492800
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/14 [Choir] Coventry Carol.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/14 [Choir] Coventry Carol.mp3",
+            "arc_id": "retrotv",
+            "hash": "c9d61ff5260194f094af2b11c19e9a61",
+            "overwrite": false,
+            "size": 4591124
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/15 NYPL 1585804.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/15 NYPL 1585804.jpg",
+            "arc_id": "retrotv",
+            "hash": "e7a9ed2424e6458efae41ef48641544b",
+            "overwrite": false,
+            "size": 548849
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/15 Silent Night.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/15 Silent Night.mp3",
+            "arc_id": "retrotv",
+            "hash": "1c1e96e04451a6f58754d5af450a5aec",
+            "overwrite": false,
+            "size": 1695168
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/15 [Airmen of Note] Good King Wenceslas and His Merry Band.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/15 [Airmen of Note] Good King Wenceslas and His Merry Band.mp3",
+            "arc_id": "retrotv",
+            "hash": "81258cd7bb845e8455fee7351563f7d1",
+            "overwrite": false,
+            "size": 9812673
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/16 NYPL 1588628.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/16 NYPL 1588628.jpg",
+            "arc_id": "retrotv",
+            "hash": "ea625a73cdacdae5377c6a262b708f13",
+            "overwrite": false,
+            "size": 678605
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/16 The Holly And The Ivy.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/16 The Holly And The Ivy.mp3",
+            "arc_id": "retrotv",
+            "hash": "9e97e3538cb1cd4fb1e75d5dbc2ca5c0",
+            "overwrite": false,
+            "size": 2818368
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/16 [Choir] Joy to the World.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/16 [Choir] Joy to the World.mp3",
+            "arc_id": "retrotv",
+            "hash": "839d9548ed65b0b13eebd5dbf334b3e8",
+            "overwrite": false,
+            "size": 1853505
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/17 In The Bleak Mid Winter.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/17 In The Bleak Mid Winter.mp3",
+            "arc_id": "retrotv",
+            "hash": "f3c7d6be293b524877cdbf60e03c5ccf",
+            "overwrite": false,
+            "size": 3322944
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/17 NYPL 1586998.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/17 NYPL 1586998.jpg",
+            "arc_id": "retrotv",
+            "hash": "04a62b2c87f78a05850e09b1870fd72d",
+            "overwrite": false,
+            "size": 608842
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/17 [Airmen of Note] Go Tell It on the Mountain.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/17 [Airmen of Note] Go Tell It on the Mountain.mp3",
+            "arc_id": "retrotv",
+            "hash": "7ae98b432f17c023b4a7e4134ce3d49b",
+            "overwrite": false,
+            "size": 18113405
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/18 NYPL 1586614.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/18 NYPL 1586614.jpg",
+            "arc_id": "retrotv",
+            "hash": "4c11f1a251dab79eae21305cab263411",
+            "overwrite": false,
+            "size": 582704
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/18 O Come O Come Emmanuel Organ.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/18 O Come O Come Emmanuel Organ.mp3",
+            "arc_id": "retrotv",
+            "hash": "48f46ca2a2defa14795f636e44d8124b",
+            "overwrite": false,
+            "size": 3380544
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/18 [Choir] Gesu Bambino.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/18 [Choir] Gesu Bambino.mp3",
+            "arc_id": "retrotv",
+            "hash": "ecdfc3111aa738652a611fcdded803fa",
+            "overwrite": false,
+            "size": 7026409
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/19 Go Tell It On The Mountain.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/19 Go Tell It On The Mountain.mp3",
+            "arc_id": "retrotv",
+            "hash": "59fe49114c6d210bca36175b1a0eb31d",
+            "overwrite": false,
+            "size": 2011392
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/19 NYPL 1586640.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/19 NYPL 1586640.jpg",
+            "arc_id": "retrotv",
+            "hash": "6fc7f6440afa02634ade8eee7c9f9716",
+            "overwrite": false,
+            "size": 619945
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/19 [Choir] Lo How a Rose.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/19 [Choir] Lo How a Rose.mp3",
+            "arc_id": "retrotv",
+            "hash": "09e02e17874d72565f5d0aace75a0caa",
+            "overwrite": false,
+            "size": 3186736
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/20 NYPL 1588606.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/20 NYPL 1588606.jpg",
+            "arc_id": "retrotv",
+            "hash": "1ef9ff568df21f9d9ca9d73d1cb7a8ac",
+            "overwrite": false,
+            "size": 612412
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/20 While Shepherds Watched Their Flocks.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/20 While Shepherds Watched Their Flocks.mp3",
+            "arc_id": "retrotv",
+            "hash": "e6866c69b441de3e0c01cf1b34f0213b",
+            "overwrite": false,
+            "size": 2518272
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/20 [Airmen of Note] December Makes Me Feel This Way.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/20 [Airmen of Note] December Makes Me Feel This Way.mp3",
+            "arc_id": "retrotv",
+            "hash": "cecb9e4471644cd01daae6e9e7637829",
+            "overwrite": false,
+            "size": 20638946
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/21 NYPL 1586642.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/21 NYPL 1586642.jpg",
+            "arc_id": "retrotv",
+            "hash": "c63047ec6859e41c80583d77bf2d7954",
+            "overwrite": false,
+            "size": 666521
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/22 NYPL 1586572.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/22 NYPL 1586572.jpg",
+            "arc_id": "retrotv",
+            "hash": "53431ddf1d55a4144b6341ac86393372",
+            "overwrite": false,
+            "size": 560193
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/23 NYPL 1585682.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/23 NYPL 1585682.jpg",
+            "arc_id": "retrotv",
+            "hash": "af221cf7778f2bbad99dff88049b3633",
+            "overwrite": false,
+            "size": 689819
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/24 NYPL 1586564.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/24 NYPL 1586564.jpg",
+            "arc_id": "retrotv",
+            "hash": "ffa82bf3f0d153ba667ff28ca442b596",
+            "overwrite": false,
+            "size": 593393
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/25 NYPL 1586562.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/25 NYPL 1586562.jpg",
+            "arc_id": "retrotv",
+            "hash": "0235dc3915d7de128d499b671ac53240",
+            "overwrite": false,
+            "size": 544544
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/26 NYPL 1585474.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/26 NYPL 1585474.jpg",
+            "arc_id": "retrotv",
+            "hash": "7a94948939ea3c598779e33929fb763b",
+            "overwrite": false,
+            "size": 643803
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/27 NYPL 1586050.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/27 NYPL 1586050.jpg",
+            "arc_id": "retrotv",
+            "hash": "aae6e90a1d8abcdf0d8d820cc61ee902",
+            "overwrite": false,
+            "size": 494039
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/28 NYPL 1588612.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/28 NYPL 1588612.jpg",
+            "arc_id": "retrotv",
+            "hash": "cd26b48bd6ea25edb628fc3732d7ff4f",
+            "overwrite": false,
+            "size": 551948
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/29 NYPL 1585914.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/29 NYPL 1585914.jpg",
+            "arc_id": "retrotv",
+            "hash": "5187551c45fc48a5c83651cd69f9b763",
+            "overwrite": false,
+            "size": 562181
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/30 NYPL 1585532.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/30 NYPL 1585532.jpg",
+            "arc_id": "retrotv",
+            "hash": "722f0bc3bb52b5f956ce70e87d5ff893",
+            "overwrite": false,
+            "size": 482608
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/31 NYPL 1585562.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/31 NYPL 1585562.jpg",
+            "arc_id": "retrotv",
+            "hash": "c06aaceeeec1a8b8559c3b95ab6ba200",
+            "overwrite": false,
+            "size": 520587
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/POSTCARDS.md": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/POSTCARDS.md",
+            "arc_id": "retrotv",
+            "hash": "17da710874bf3e69b8288eee4ccd76b7",
+            "overwrite": false,
+            "size": 5718
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/SOURCES.md": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/SOURCES.md",
+            "arc_id": "retrotv",
+            "hash": "dd978903fdb99ab3742d523eb63e4706",
+            "overwrite": false,
+            "size": 6182
+          },
+          "games/RetroTV/channels/CH 31 - Christmas/music.json": {
+            "arc_at": "payload/games/RetroTV/channels/CH 31 - Christmas/music.json",
+            "arc_id": "retrotv",
+            "hash": "5c98b622b08226e6158c3731b25ccf33",
+            "overwrite": false,
+            "size": 3436
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/01 Gottlieb.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/01 Gottlieb.jpg",
+            "arc_id": "retrotv",
+            "hash": "5f21f29be7b1912ac6c5e9d57e2ed883",
+            "overwrite": false,
+            "size": 152035
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/01 It's a Brand New Day.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/01 It's a Brand New Day.mp3",
+            "arc_id": "retrotv",
+            "hash": "cbb158d84721a4106b552b688fed8b5d",
+            "overwrite": false,
+            "size": 10115279
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/02 Blues for Mundy.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/02 Blues for Mundy.mp3",
+            "arc_id": "retrotv",
+            "hash": "a64ec3f87c03bb909b2ec4564bbefcbd",
+            "overwrite": false,
+            "size": 8899532
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/02 Gottlieb.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/02 Gottlieb.jpg",
+            "arc_id": "retrotv",
+            "hash": "dfe8d610064c53af124a5ef49dbff3b8",
+            "overwrite": false,
+            "size": 123358
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/03 Gottlieb.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/03 Gottlieb.jpg",
+            "arc_id": "retrotv",
+            "hash": "7e646ebcb69e5144326295540b70500f",
+            "overwrite": false,
+            "size": 132305
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/03 Small Note Boogaloo.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/03 Small Note Boogaloo.mp3",
+            "arc_id": "retrotv",
+            "hash": "d729a43dc4b95e276b067d05ca576bf3",
+            "overwrite": false,
+            "size": 6426207
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/04 Convergence.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/04 Convergence.mp3",
+            "arc_id": "retrotv",
+            "hash": "a0d8a356d7e23ddc71637001a10f162f",
+            "overwrite": false,
+            "size": 11730160
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/04 Gottlieb.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/04 Gottlieb.jpg",
+            "arc_id": "retrotv",
+            "hash": "10dcc2a812164a290e081b6288719cad",
+            "overwrite": false,
+            "size": 128649
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/05 Gottlieb.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/05 Gottlieb.jpg",
+            "arc_id": "retrotv",
+            "hash": "9daf86a17e08c55772d2336d6140c1c2",
+            "overwrite": false,
+            "size": 115929
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/05 Trombone Detritus.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/05 Trombone Detritus.mp3",
+            "arc_id": "retrotv",
+            "hash": "7d8487f1c3b0676fce8b89ff39e75e2c",
+            "overwrite": false,
+            "size": 13031096
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/06 Eagle Eyes.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/06 Eagle Eyes.mp3",
+            "arc_id": "retrotv",
+            "hash": "d48ee7db622aef41fbe3175a40e2b444",
+            "overwrite": false,
+            "size": 5403034
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/06 Gottlieb.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/06 Gottlieb.jpg",
+            "arc_id": "retrotv",
+            "hash": "e51f252e122bbebfbb915fb04f41c954",
+            "overwrite": false,
+            "size": 93561
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/07 Gottlieb.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/07 Gottlieb.jpg",
+            "arc_id": "retrotv",
+            "hash": "9ad22d7856d5d930ea1b7b2d4c41ed6a",
+            "overwrite": false,
+            "size": 151817
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/07 Hickory and Twine.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/07 Hickory and Twine.mp3",
+            "arc_id": "retrotv",
+            "hash": "41fb884b6ad7d3435618683e3614fa69",
+            "overwrite": false,
+            "size": 11412866
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/08 Gottlieb.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/08 Gottlieb.jpg",
+            "arc_id": "retrotv",
+            "hash": "d09f7fddd9b1754dfa9f145ddab22ef2",
+            "overwrite": false,
+            "size": 181744
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/08 Uno Mas.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/08 Uno Mas.mp3",
+            "arc_id": "retrotv",
+            "hash": "60b8d8697bcef827287178a0307034fd",
+            "overwrite": false,
+            "size": 7396524
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/09 Gottlieb.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/09 Gottlieb.jpg",
+            "arc_id": "retrotv",
+            "hash": "761a833142dc1b630b2b1a5bd4a58c45",
+            "overwrite": false,
+            "size": 101502
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/09 Intensities in Ten Cities.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/09 Intensities in Ten Cities.mp3",
+            "arc_id": "retrotv",
+            "hash": "644a8185abc93109aa4dd18fc97c1a06",
+            "overwrite": false,
+            "size": 14484004
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/10 Gottlieb.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/10 Gottlieb.jpg",
+            "arc_id": "retrotv",
+            "hash": "fac6bea6ea651b2bb44b242a82c50d53",
+            "overwrite": false,
+            "size": 134555
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/10 Sheridan Square.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/10 Sheridan Square.mp3",
+            "arc_id": "retrotv",
+            "hash": "2856e47d1234cad88b1a147096ab75b9",
+            "overwrite": false,
+            "size": 3957736
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/11 Gottlieb.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/11 Gottlieb.jpg",
+            "arc_id": "retrotv",
+            "hash": "744b6832a9af90795dba9ed60be73003",
+            "overwrite": false,
+            "size": 103016
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/11 Little Dreamer, Big Dreams.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/11 Little Dreamer, Big Dreams.mp3",
+            "arc_id": "retrotv",
+            "hash": "7e6d7da503e080966db00973074d8ef4",
+            "overwrite": false,
+            "size": 11355260
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/12 Everyday Adventures.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/12 Everyday Adventures.mp3",
+            "arc_id": "retrotv",
+            "hash": "f8e24ff57c5897c7186d19dd2407fbd2",
+            "overwrite": false,
+            "size": 15823338
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/12 Gottlieb.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/12 Gottlieb.jpg",
+            "arc_id": "retrotv",
+            "hash": "9c827aa22ec725970de51a3eda72fd4c",
+            "overwrite": false,
+            "size": 167331
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/13 Gottlieb.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/13 Gottlieb.jpg",
+            "arc_id": "retrotv",
+            "hash": "4b2ef49dd6cd3b7f7be621743d6bedb1",
+            "overwrite": false,
+            "size": 130174
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/13 Skyscrapers.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/13 Skyscrapers.mp3",
+            "arc_id": "retrotv",
+            "hash": "018a96debbb06ad4b2971ea20e68b2a1",
+            "overwrite": false,
+            "size": 7640788
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/14 Gottlieb.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/14 Gottlieb.jpg",
+            "arc_id": "retrotv",
+            "hash": "398c64c6a1c28d40526f3c8b7f5a5cc0",
+            "overwrite": false,
+            "size": 131047
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/14 Sunk in Dars.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/14 Sunk in Dars.mp3",
+            "arc_id": "retrotv",
+            "hash": "871bb6e857a2a92099e9d537b3a9710b",
+            "overwrite": false,
+            "size": 13161351
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/15 Gottlieb.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/15 Gottlieb.jpg",
+            "arc_id": "retrotv",
+            "hash": "4cbcb6828d72c9562b90b191e0ae58b0",
+            "overwrite": false,
+            "size": 134234
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/15 Stole Back My Soul.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/15 Stole Back My Soul.mp3",
+            "arc_id": "retrotv",
+            "hash": "66c3912644f240c1dfa388046f96a0b8",
+            "overwrite": false,
+            "size": 15849222
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/16 Gottlieb.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/16 Gottlieb.jpg",
+            "arc_id": "retrotv",
+            "hash": "7f8511abda09114e890ae82cd37a84be",
+            "overwrite": false,
+            "size": 101657
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/16 Underground.mp3": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/16 Underground.mp3",
+            "arc_id": "retrotv",
+            "hash": "c7b5fb01f225b8a6c57374e26967bfad",
+            "overwrite": false,
+            "size": 17188555
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/17 Gottlieb.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/17 Gottlieb.jpg",
+            "arc_id": "retrotv",
+            "hash": "163b41c4878fa6bc2701c587020c7e6e",
+            "overwrite": false,
+            "size": 110860
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/18 Gottlieb.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/18 Gottlieb.jpg",
+            "arc_id": "retrotv",
+            "hash": "157f3bfffeb08e7012512b0b167cab4a",
+            "overwrite": false,
+            "size": 152108
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/19 Gottlieb.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/19 Gottlieb.jpg",
+            "arc_id": "retrotv",
+            "hash": "851b0eed758667cecaf2213645bcbf72",
+            "overwrite": false,
+            "size": 162625
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/20 Gottlieb.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/20 Gottlieb.jpg",
+            "arc_id": "retrotv",
+            "hash": "7780c17e37ce4a5c79d53fd972965561",
+            "overwrite": false,
+            "size": 108778
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/21 Gottlieb.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/21 Gottlieb.jpg",
+            "arc_id": "retrotv",
+            "hash": "baad9a8ed95c50db487f9111e225478d",
+            "overwrite": false,
+            "size": 89647
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/22 Gottlieb.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/22 Gottlieb.jpg",
+            "arc_id": "retrotv",
+            "hash": "2b4569666cd6db694ead2ec97ae9e66c",
+            "overwrite": false,
+            "size": 138815
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/23 Gottlieb.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/23 Gottlieb.jpg",
+            "arc_id": "retrotv",
+            "hash": "cc65f44d02b3b671831a3b284584d275",
+            "overwrite": false,
+            "size": 150920
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/24 Gottlieb.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/24 Gottlieb.jpg",
+            "arc_id": "retrotv",
+            "hash": "6b4ef2ccd05bbb848721e944ea3a231d",
+            "overwrite": false,
+            "size": 146647
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/25 Gottlieb.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/25 Gottlieb.jpg",
+            "arc_id": "retrotv",
+            "hash": "396f40e56a82ae73464499a0d4f6139c",
+            "overwrite": false,
+            "size": 103958
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/26 Gottlieb.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/26 Gottlieb.jpg",
+            "arc_id": "retrotv",
+            "hash": "7cf5fc9119e0da11acbff54bb0b5213b",
+            "overwrite": false,
+            "size": 93157
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/27 Gottlieb.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/27 Gottlieb.jpg",
+            "arc_id": "retrotv",
+            "hash": "25dff201f1a8a27639ea19289d55052c",
+            "overwrite": false,
+            "size": 123480
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/28 Gottlieb.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/28 Gottlieb.jpg",
+            "arc_id": "retrotv",
+            "hash": "275431b5906b24c03fd2e88ba03caf09",
+            "overwrite": false,
+            "size": 104214
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/29 Gottlieb.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/29 Gottlieb.jpg",
+            "arc_id": "retrotv",
+            "hash": "30e9e7e4675fd7a9065d5f2c84d6ba10",
+            "overwrite": false,
+            "size": 132026
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/30 Gottlieb.jpg": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/30 Gottlieb.jpg",
+            "arc_id": "retrotv",
+            "hash": "4b2617c33a874f9d1bc6118f7fa411a0",
+            "overwrite": false,
+            "size": 113128
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/SOURCES.md": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/SOURCES.md",
+            "arc_id": "retrotv",
+            "hash": "7ae8640f162aaff3a335de9797a1061f",
+            "overwrite": false,
+            "size": 9468
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge/music.json": {
+            "arc_at": "payload/games/RetroTV/channels/CH 32 - The Swing Lounge/music.json",
+            "arc_id": "retrotv",
+            "hash": "32bc6790015e8cae08e8bca3efab54df",
+            "overwrite": false,
+            "size": 1200
+          },
+          "games/RetroTV/compact/arcade-defender.raw": {
+            "arc_at": "payload/games/RetroTV/compact/arcade-defender.raw",
+            "arc_id": "retrotv",
+            "hash": "673ea07845a31fa4ab987cc97e8d7779",
+            "overwrite": true,
+            "size": 1474560
+          },
+          "games/RetroTV/compact/arcade-lunar-run.raw": {
+            "arc_at": "payload/games/RetroTV/compact/arcade-lunar-run.raw",
+            "arc_id": "retrotv",
+            "hash": "0fee0ea1ce70d1b0ae572282b21ac2ba",
+            "overwrite": true,
+            "size": 1474560
+          },
+          "games/RetroTV/compact/arcade-night-circuit.raw": {
+            "arc_at": "payload/games/RetroTV/compact/arcade-night-circuit.raw",
+            "arc_id": "retrotv",
+            "hash": "0de74df92071ed16b41eb2431cc6c66c",
+            "overwrite": true,
+            "size": 1474560
+          },
+          "games/RetroTV/compact/arcade-pac-man.raw": {
+            "arc_at": "payload/games/RetroTV/compact/arcade-pac-man.raw",
+            "arc_id": "retrotv",
+            "hash": "8a7fda6e50d3842fcd4eb5a5aa0b9351",
+            "overwrite": true,
+            "size": 1474560
+          },
+          "games/RetroTV/compact/arcade-pixel-drift.raw": {
+            "arc_at": "payload/games/RetroTV/compact/arcade-pixel-drift.raw",
+            "arc_id": "retrotv",
+            "hash": "08b92abeb02af7ede09cfa490775c1ed",
+            "overwrite": true,
+            "size": 1474560
+          },
+          "games/RetroTV/compact/arcade-robot-relay.raw": {
+            "arc_at": "payload/games/RetroTV/compact/arcade-robot-relay.raw",
+            "arc_id": "retrotv",
+            "hash": "199483576129e00b6c3df83ea16acc59",
+            "overwrite": true,
+            "size": 1474560
+          },
+          "games/RetroTV/compact/arcade-robotron.raw": {
+            "arc_at": "payload/games/RetroTV/compact/arcade-robotron.raw",
+            "arc_id": "retrotv",
+            "hash": "c8187482bd52a6a06bd860dd88802919",
+            "overwrite": true,
+            "size": 1474560
+          },
+          "games/RetroTV/compact/arcade-star-patrol.raw": {
+            "arc_at": "payload/games/RetroTV/compact/arcade-star-patrol.raw",
+            "arc_id": "retrotv",
+            "hash": "8b99f166691bdf11e5076f652ee63cde",
+            "overwrite": true,
+            "size": 1474560
+          },
+          "games/RetroTV/compact/atari.raw": {
+            "arc_at": "payload/games/RetroTV/compact/atari.raw",
+            "arc_id": "retrotv",
+            "hash": "cd6b8c62201acc9eaa70cc65cbeea19b",
+            "overwrite": true,
+            "size": 1474560
+          },
+          "games/RetroTV/compact/jvc-d-series.raw": {
+            "arc_at": "payload/games/RetroTV/compact/jvc-d-series.raw",
+            "arc_id": "retrotv",
+            "hash": "efaf38bb396585832193533f178eb5a9",
+            "overwrite": true,
+            "size": 1474560
+          },
+          "games/RetroTV/compact/midcentury-1950s.raw": {
+            "arc_at": "payload/games/RetroTV/compact/midcentury-1950s.raw",
+            "arc_id": "retrotv",
+            "hash": "382ef593f6a296412a89d7799cfd6fc6",
+            "overwrite": true,
+            "size": 1474560
+          },
+          "games/RetroTV/compact/nintendo.raw": {
+            "arc_at": "payload/games/RetroTV/compact/nintendo.raw",
+            "arc_id": "retrotv",
+            "hash": "ce779e3e9b4e33193e6ec232c860b14b",
+            "overwrite": true,
+            "size": 1474560
+          },
+          "games/RetroTV/compact/panasonic-superflat.raw": {
+            "arc_at": "payload/games/RetroTV/compact/panasonic-superflat.raw",
+            "arc_id": "retrotv",
+            "hash": "e40c57ec57b9487a8b244a9547575d47",
+            "overwrite": true,
+            "size": 1474560
+          },
+          "games/RetroTV/compact/playstation.raw": {
+            "arc_at": "payload/games/RetroTV/compact/playstation.raw",
+            "arc_id": "retrotv",
+            "hash": "6016483c8bf41beaefc6f2fe0ffeb069",
+            "overwrite": true,
+            "size": 1474560
+          },
+          "games/RetroTV/compact/rca-colortrak-2000.raw": {
+            "arc_at": "payload/games/RetroTV/compact/rca-colortrak-2000.raw",
+            "arc_id": "retrotv",
+            "hash": "6a449f8e9777e1809a871d16d21dbdb3",
+            "overwrite": true,
+            "size": 1474560
+          },
+          "games/RetroTV/compact/sears-color-1984.raw": {
+            "arc_at": "payload/games/RetroTV/compact/sears-color-1984.raw",
+            "arc_id": "retrotv",
+            "hash": "7df9c962cb39c13ac3be1e231fd421c1",
+            "overwrite": true,
+            "size": 1474560
+          },
+          "games/RetroTV/compact/sega.raw": {
+            "arc_at": "payload/games/RetroTV/compact/sega.raw",
+            "arc_id": "retrotv",
+            "hash": "8a9a088841ee9f0be19b8fa0d22702aa",
+            "overwrite": true,
+            "size": 1474560
+          },
+          "games/RetroTV/compact/sharp-linytron.raw": {
+            "arc_at": "payload/games/RetroTV/compact/sharp-linytron.raw",
+            "arc_id": "retrotv",
+            "hash": "699dec6d7e0a8de379410c1c60d856ac",
+            "overwrite": true,
+            "size": 1474560
+          },
+          "games/RetroTV/compact/sony-pvm-1990s.raw": {
+            "arc_at": "payload/games/RetroTV/compact/sony-pvm-1990s.raw",
+            "arc_id": "retrotv",
+            "hash": "d4818bc0e2d270aa9a80a589992c61aa",
+            "overwrite": true,
+            "size": 1474560
+          },
+          "games/RetroTV/compact/trinitron-xbr-1989.raw": {
+            "arc_at": "payload/games/RetroTV/compact/trinitron-xbr-1989.raw",
+            "arc_id": "retrotv",
+            "hash": "8aad3c65f4734d2c38efafffaff1c0d4",
+            "overwrite": true,
+            "size": 1474560
+          },
+          "games/RetroTV/compact/turbografx.raw": {
+            "arc_at": "payload/games/RetroTV/compact/turbografx.raw",
+            "arc_id": "retrotv",
+            "hash": "0da930d2028adecdbe72e49095fcc0ba",
+            "overwrite": true,
+            "size": 1474560
+          },
+          "games/RetroTV/compact/weyland-yutani.raw": {
+            "arc_at": "payload/games/RetroTV/compact/weyland-yutani.raw",
+            "arc_id": "retrotv",
+            "hash": "ca26ddab34ed48c1b6e4d3df403ca54b",
+            "overwrite": true,
+            "size": 1474560
+          },
+          "games/RetroTV/compact/zenith-space-command.raw": {
+            "arc_at": "payload/games/RetroTV/compact/zenith-space-command.raw",
+            "arc_id": "retrotv",
+            "hash": "486d21d3fb1b9ae613ccf23a7108987e",
+            "overwrite": true,
+            "size": 1474560
+          },
+          "games/RetroTV/frames/sony-bvm-d20f1u-1080p.png": {
+            "arc_at": "payload/games/RetroTV/frames/sony-bvm-d20f1u-1080p.png",
+            "arc_id": "retrotv",
+            "hash": "4e58640876e6fb7ab7c6e74a81c2e27b",
+            "overwrite": true,
+            "size": 296303
+          },
+          "games/RetroTV/frames/sony-kv-13fs100-1080p.png": {
+            "arc_at": "payload/games/RetroTV/frames/sony-kv-13fs100-1080p.png",
+            "arc_id": "retrotv",
+            "hash": "8085835c3b8c23f3bf3c6553fd2eb14a",
+            "overwrite": true,
+            "size": 833650
+          },
+          "games/RetroTV/frames/sony-pvm-20l5-1080p.png": {
+            "arc_at": "payload/games/RetroTV/frames/sony-pvm-20l5-1080p.png",
+            "arc_id": "retrotv",
+            "hash": "510ccd7d8d842bfe3bb580b0000ce606",
+            "overwrite": true,
+            "size": 571659
+          },
+          "games/RetroTV/frames/sony-wega-kv-27fv310-1080p.png": {
+            "arc_at": "payload/games/RetroTV/frames/sony-wega-kv-27fv310-1080p.png",
+            "arc_id": "retrotv",
+            "hash": "9f02b2faaedab6da6cd8b1cd2f9d23cb",
+            "overwrite": true,
+            "size": 745356
+          },
+          "games/RetroTV/scenes/1941-radio-parlor.bg.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/1941-radio-parlor.bg.gz",
+            "arc_id": "retrotv",
+            "hash": "a20b9cbe7bf1a12dd299a92dd7b2a5ac",
+            "overwrite": true,
+            "size": 1676953
+          },
+          "games/RetroTV/scenes/1944-evening-parlor.bg.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/1944-evening-parlor.bg.gz",
+            "arc_id": "retrotv",
+            "hash": "9298ae032c036faa25df6d98093eeb83",
+            "overwrite": true,
+            "size": 1415558
+          },
+          "games/RetroTV/scenes/1948-bungalow-living-room.bg.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/1948-bungalow-living-room.bg.gz",
+            "arc_id": "retrotv",
+            "hash": "75ebd6d2d96d0a717e1bb9b7b82a0c54",
+            "overwrite": true,
+            "size": 1221037
+          },
+          "games/RetroTV/scenes/1951-walnut-living-room.bg.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/1951-walnut-living-room.bg.gz",
+            "arc_id": "retrotv",
+            "hash": "ed662eaeee53caddeca6c6f93c6d8b1f",
+            "overwrite": true,
+            "size": 1119394
+          },
+          "games/RetroTV/scenes/1954-pastel-living-room.bg.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/1954-pastel-living-room.bg.gz",
+            "arc_id": "retrotv",
+            "hash": "64168408e9e008488211980eb4c97bd8",
+            "overwrite": true,
+            "size": 1160334
+          },
+          "games/RetroTV/scenes/1957-ranch-living-room.bg.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/1957-ranch-living-room.bg.gz",
+            "arc_id": "retrotv",
+            "hash": "8d5f9d3a307f96c54d3e10a25482ac40",
+            "overwrite": true,
+            "size": 1469550
+          },
+          "games/RetroTV/scenes/1959-desert-living-room.bg.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/1959-desert-living-room.bg.gz",
+            "arc_id": "retrotv",
+            "hash": "62c8c76b1aa59127da08ae4b888ed6c4",
+            "overwrite": true,
+            "size": 1959466
+          },
+          "games/RetroTV/scenes/1962-danish-living-room.bg.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/1962-danish-living-room.bg.gz",
+            "arc_id": "retrotv",
+            "hash": "f71929728fdf42d10d01a70c99c1c3a0",
+            "overwrite": true,
+            "size": 1472652
+          },
+          "games/RetroTV/scenes/1966-mod-living-room.bg.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/1966-mod-living-room.bg.gz",
+            "arc_id": "retrotv",
+            "hash": "2a19acb4af5d453a9e30cc7d3d6b4d5d",
+            "overwrite": true,
+            "size": 1160637
+          },
+          "games/RetroTV/scenes/1969-sunken-living-room.bg.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/1969-sunken-living-room.bg.gz",
+            "arc_id": "retrotv",
+            "hash": "d55375881883e6b29af5e1d700f5967f",
+            "overwrite": true,
+            "size": 1769778
+          },
+          "games/RetroTV/scenes/arcade-1980-mall.bg.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/arcade-1980-mall.bg.gz",
+            "arc_id": "retrotv",
+            "hash": "aa69a70e77bef26ee484a099ccaa37dc",
+            "overwrite": true,
+            "size": 1521693
+          },
+          "games/RetroTV/scenes/arcade-1981-boardwalk.bg.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/arcade-1981-boardwalk.bg.gz",
+            "arc_id": "retrotv",
+            "hash": "7e105299ca1736be02299d25e07af138",
+            "overwrite": true,
+            "size": 1490881
+          },
+          "games/RetroTV/scenes/arcade-1982-neon.bg.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/arcade-1982-neon.bg.gz",
+            "arc_id": "retrotv",
+            "hash": "a78c497844f8f99919d1dc4c2f9e8cef",
+            "overwrite": true,
+            "size": 1191564
+          },
+          "games/RetroTV/scenes/arcade-1983-pizza-parlor.bg.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/arcade-1983-pizza-parlor.bg.gz",
+            "arc_id": "retrotv",
+            "hash": "42b50f8785b3f6b59c3945c9aa4367e0",
+            "overwrite": true,
+            "size": 1146570
+          },
+          "games/RetroTV/scenes/arcade-1984-skate-rink.bg.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/arcade-1984-skate-rink.bg.gz",
+            "arc_id": "retrotv",
+            "hash": "8815a9d5da84738944031f173ce3013b",
+            "overwrite": true,
+            "size": 1524273
+          },
+          "games/RetroTV/scenes/arcade-bubbatron-upright.cab.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/arcade-bubbatron-upright.cab.gz",
+            "arc_id": "retrotv",
+            "hash": "5db27ec554f816c894dbf3ba1fe7b2a8",
+            "overwrite": true,
+            "size": 276951
+          },
+          "games/RetroTV/scenes/arcade-defender.cab.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/arcade-defender.cab.gz",
+            "arc_id": "retrotv",
+            "hash": "40b5ba6f319e57fc01adef37c17e0a53",
+            "overwrite": true,
+            "size": 317413
+          },
+          "games/RetroTV/scenes/arcade-fpgatron-upright.cab.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/arcade-fpgatron-upright.cab.gz",
+            "arc_id": "retrotv",
+            "hash": "b8c8987be79e0e1b7cd4b38e28eec9a6",
+            "overwrite": true,
+            "size": 259239
+          },
+          "games/RetroTV/scenes/arcade-lunar-run.cab.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/arcade-lunar-run.cab.gz",
+            "arc_id": "retrotv",
+            "hash": "81dbd5b3f8e530f88704e7b8f7421b33",
+            "overwrite": true,
+            "size": 420128
+          },
+          "games/RetroTV/scenes/arcade-night-circuit.cab.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/arcade-night-circuit.cab.gz",
+            "arc_id": "retrotv",
+            "hash": "7985cff46ce5d381aa81509a52ec815f",
+            "overwrite": true,
+            "size": 344954
+          },
+          "games/RetroTV/scenes/arcade-pac-man.cab.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/arcade-pac-man.cab.gz",
+            "arc_id": "retrotv",
+            "hash": "ff7c93d9b78e3242ecd8f296ccf2d004",
+            "overwrite": true,
+            "size": 322538
+          },
+          "games/RetroTV/scenes/arcade-pixel-drift.cab.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/arcade-pixel-drift.cab.gz",
+            "arc_id": "retrotv",
+            "hash": "91a29a9b7a361adff8ffaddbf895fbe7",
+            "overwrite": true,
+            "size": 456369
+          },
+          "games/RetroTV/scenes/arcade-robot-relay.cab.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/arcade-robot-relay.cab.gz",
+            "arc_id": "retrotv",
+            "hash": "cad1dd95963c229e4fbcb6832d0f703d",
+            "overwrite": true,
+            "size": 442532
+          },
+          "games/RetroTV/scenes/arcade-robotron.cab.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/arcade-robotron.cab.gz",
+            "arc_id": "retrotv",
+            "hash": "0177b29fcb34d58cc1c5f3222caae1f0",
+            "overwrite": true,
+            "size": 49395
+          },
+          "games/RetroTV/scenes/arcade-star-patrol.cab.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/arcade-star-patrol.cab.gz",
+            "arc_id": "retrotv",
+            "hash": "ca11b7e810c17fd3534476b73c4c5449",
+            "overwrite": true,
+            "size": 317717
+          },
+          "games/RetroTV/scenes/atari.cab.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/atari.cab.gz",
+            "arc_id": "retrotv",
+            "hash": "3cb9eca8e1130f200de81c403c883289",
+            "overwrite": true,
+            "size": 175423
+          },
+          "games/RetroTV/scenes/christmas-eve-1983.bg.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/christmas-eve-1983.bg.gz",
+            "arc_id": "retrotv",
+            "hash": "51a95b5183098d35c4faa27ce54a8e1c",
+            "overwrite": true,
+            "size": 1499417
+          },
+          "games/RetroTV/scenes/jvc-d-series.cab.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/jvc-d-series.cab.gz",
+            "arc_id": "retrotv",
+            "hash": "ee4c6373173ba5592683c2ba628ac525",
+            "overwrite": true,
+            "size": 148176
+          },
+          "games/RetroTV/scenes/midcentury-1950s.cab.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/midcentury-1950s.cab.gz",
+            "arc_id": "retrotv",
+            "hash": "038580989e3430c0ace0798c61af29b3",
+            "overwrite": true,
+            "size": 500801
+          },
+          "games/RetroTV/scenes/midcentury-living-room.bg.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/midcentury-living-room.bg.gz",
+            "arc_id": "retrotv",
+            "hash": "bca90f2316debf095e8eacd9f6f5fff5",
+            "overwrite": true,
+            "size": 1043090
+          },
+          "games/RetroTV/scenes/nintendo.cab.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/nintendo.cab.gz",
+            "arc_id": "retrotv",
+            "hash": "0a2c2cd653971da5f3f9f942221b63e3",
+            "overwrite": true,
+            "size": 162566
+          },
+          "games/RetroTV/scenes/operational-command-center.bg.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/operational-command-center.bg.gz",
+            "arc_id": "retrotv",
+            "hash": "4fccd6919246242eb734822024c02573",
+            "overwrite": true,
+            "size": 1162132
+          },
+          "games/RetroTV/scenes/panasonic-superflat.cab.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/panasonic-superflat.cab.gz",
+            "arc_id": "retrotv",
+            "hash": "9ac8c2a87580dfd8251584d7177e701a",
+            "overwrite": true,
+            "size": 181278
+          },
+          "games/RetroTV/scenes/playstation.cab.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/playstation.cab.gz",
+            "arc_id": "retrotv",
+            "hash": "794cff7ff3b485c7c67a853a5394f9a6",
+            "overwrite": true,
+            "size": 104052
+          },
+          "games/RetroTV/scenes/rca-colortrak-2000.cab.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/rca-colortrak-2000.cab.gz",
+            "arc_id": "retrotv",
+            "hash": "986207016cc2fa87d9c58d69edf6d4b3",
+            "overwrite": true,
+            "size": 217120
+          },
+          "games/RetroTV/scenes/retro-media-room.bg.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/retro-media-room.bg.gz",
+            "arc_id": "retrotv",
+            "hash": "0f0c514c8520f3cea860fa9c4e96476a",
+            "overwrite": true,
+            "size": 584252
+          },
+          "games/RetroTV/scenes/sears-christmas-1983.cab.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/sears-christmas-1983.cab.gz",
+            "arc_id": "retrotv",
+            "hash": "c66005112705549109b4697dfdc1859a",
+            "overwrite": true,
+            "size": 261750
+          },
+          "games/RetroTV/scenes/sears-color-1984.cab.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/sears-color-1984.cab.gz",
+            "arc_id": "retrotv",
+            "hash": "b8f2c9dd2e207ad3d466b4ee2bbccc1b",
+            "overwrite": true,
+            "size": 302338
+          },
+          "games/RetroTV/scenes/sega.cab.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/sega.cab.gz",
+            "arc_id": "retrotv",
+            "hash": "aeac7748a1d25716102c7685e12a0ec0",
+            "overwrite": true,
+            "size": 119031
+          },
+          "games/RetroTV/scenes/sharp-linytron.cab.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/sharp-linytron.cab.gz",
+            "arc_id": "retrotv",
+            "hash": "444aff8ab8171ead715051a701eb0297",
+            "overwrite": true,
+            "size": 188912
+          },
+          "games/RetroTV/scenes/sony-pvm-1990s.cab.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/sony-pvm-1990s.cab.gz",
+            "arc_id": "retrotv",
+            "hash": "fede8e235beeeba9a36ee1eda0c1846c",
+            "overwrite": true,
+            "size": 281109
+          },
+          "games/RetroTV/scenes/spacecraft-bay.bg.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/spacecraft-bay.bg.gz",
+            "arc_id": "retrotv",
+            "hash": "fa9f9a8282ebcdcbf4708410971a99cd",
+            "overwrite": true,
+            "size": 914503
+          },
+          "games/RetroTV/scenes/trinitron-xbr-1989.cab.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/trinitron-xbr-1989.cab.gz",
+            "arc_id": "retrotv",
+            "hash": "67df9ed3fc3e19258019bb4840b50e39",
+            "overwrite": true,
+            "size": 191017
+          },
+          "games/RetroTV/scenes/tropical-veranda.bg.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/tropical-veranda.bg.gz",
+            "arc_id": "retrotv",
+            "hash": "77544976598eb3266bc6b35e2eb2f80f",
+            "overwrite": true,
+            "size": 1848206
+          },
+          "games/RetroTV/scenes/turbografx.cab.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/turbografx.cab.gz",
+            "arc_id": "retrotv",
+            "hash": "439a06b5922bbbc3750442121893f2ce",
+            "overwrite": true,
+            "size": 103895
+          },
+          "games/RetroTV/scenes/tyrell-executive-crt.cab.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/tyrell-executive-crt.cab.gz",
+            "arc_id": "retrotv",
+            "hash": "b80cdcd324fa5ab7335c99c7f27fa03a",
+            "overwrite": true,
+            "size": 205272
+          },
+          "games/RetroTV/scenes/tyrell-inspection-crt.cab.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/tyrell-inspection-crt.cab.gz",
+            "arc_id": "retrotv",
+            "hash": "ccde62f0e933d1caea08f5f19a512bd5",
+            "overwrite": true,
+            "size": 245618
+          },
+          "games/RetroTV/scenes/tyrell-mechanical-console.cab.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/tyrell-mechanical-console.cab.gz",
+            "arc_id": "retrotv",
+            "hash": "20ad1dd2f5351fd7cf6a4e470e5d1d96",
+            "overwrite": true,
+            "size": 731356
+          },
+          "games/RetroTV/scenes/tyrell-rain-terrace.bg.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/tyrell-rain-terrace.bg.gz",
+            "arc_id": "retrotv",
+            "hash": "460b0f627e1d0f6387cee61fbbca496b",
+            "overwrite": true,
+            "size": 1320769
+          },
+          "games/RetroTV/scenes/tyrell-sunset-atrium.bg.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/tyrell-sunset-atrium.bg.gz",
+            "arc_id": "retrotv",
+            "hash": "d669bc1c2604d744c060ed58bf1a4e07",
+            "overwrite": true,
+            "size": 1179723
+          },
+          "games/RetroTV/scenes/voight-kampff-console.cab.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/voight-kampff-console.cab.gz",
+            "arc_id": "retrotv",
+            "hash": "34eae0ad9fa0049634e1a4ffbeb05c43",
+            "overwrite": true,
+            "size": 564228
+          },
+          "games/RetroTV/scenes/weyland-yutani.cab.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/weyland-yutani.cab.gz",
+            "arc_id": "retrotv",
+            "hash": "427f6ad4aa83284750de4067b1fdea47",
+            "overwrite": true,
+            "size": 481227
+          },
+          "games/RetroTV/scenes/zenith-space-command.cab.gz": {
+            "arc_at": "payload/games/RetroTV/scenes/zenith-space-command.cab.gz",
+            "arc_id": "retrotv",
+            "hash": "5344acb1d761440064a28809e2a61e8d",
+            "overwrite": true,
+            "size": 247843
+          },
+          "games/RetroTV/v2/cabinet.raw": {
+            "arc_at": "payload/games/RetroTV/v2/cabinet.raw",
+            "arc_id": "retrotv",
+            "hash": "6284735a013db2b80703cf673e107ca5",
+            "overwrite": true,
+            "size": 691200
+          }
+        },
+        "folders": {
+          "Scripts": {
+            "arc_id": "retrotv"
+          },
+          "Scripts/.config": {
+            "arc_id": "retrotv"
+          },
+          "Scripts/.config/retrotv": {
+            "arc_id": "retrotv"
+          },
+          "Scripts/.config/retrotv/assets": {
+            "arc_id": "retrotv"
+          },
+          "_Other": {
+            "arc_id": "retrotv"
+          },
+          "_Other/.retrotv": {
+            "arc_id": "retrotv"
+          },
+          "games": {
+            "arc_id": "retrotv"
+          },
+          "games/RetroTV": {
+            "arc_id": "retrotv"
+          },
+          "games/RetroTV/backgrounds": {
+            "arc_id": "retrotv"
+          },
+          "games/RetroTV/channels": {
+            "arc_id": "retrotv"
+          },
+          "games/RetroTV/channels/CH 12 - News": {
+            "arc_id": "retrotv"
+          },
+          "games/RetroTV/channels/CH 13 - Stock News": {
+            "arc_id": "retrotv"
+          },
+          "games/RetroTV/channels/CH 14 - Weather": {
+            "arc_id": "retrotv"
+          },
+          "games/RetroTV/channels/CH 15 - What's On Now": {
+            "arc_id": "retrotv"
+          },
+          "games/RetroTV/channels/CH 16 - Space Desk": {
+            "arc_id": "retrotv"
+          },
+          "games/RetroTV/channels/CH 17 - Moon": {
+            "arc_id": "retrotv"
+          },
+          "games/RetroTV/channels/CH 20 - MiSTer Stats": {
+            "arc_id": "retrotv"
+          },
+          "games/RetroTV/channels/CH 21 - MiSTer Watch": {
+            "arc_id": "retrotv"
+          },
+          "games/RetroTV/channels/CH 22 - Twin Galaxies": {
+            "arc_id": "retrotv"
+          },
+          "games/RetroTV/channels/CH 24 - Telnet": {
+            "arc_id": "retrotv"
+          },
+          "games/RetroTV/channels/CH 25 - Multiplex.FM": {
+            "arc_id": "retrotv"
+          },
+          "games/RetroTV/channels/CH 26 - CineMood - Midnight Lounge": {
+            "arc_id": "retrotv"
+          },
+          "games/RetroTV/channels/CH 27 - CineMood - Ghost Cafe of Paris": {
+            "arc_id": "retrotv"
+          },
+          "games/RetroTV/channels/CH 28 - CineMood - Orbital Lounge": {
+            "arc_id": "retrotv"
+          },
+          "games/RetroTV/channels/CH 29 - CineMood - Her Majesty's Service": {
+            "arc_id": "retrotv"
+          },
+          "games/RetroTV/channels/CH 30 - CineMood - Untouchable Department": {
+            "arc_id": "retrotv"
+          },
+          "games/RetroTV/channels/CH 31 - Christmas": {
+            "arc_id": "retrotv"
+          },
+          "games/RetroTV/channels/CH 32 - The Swing Lounge": {
+            "arc_id": "retrotv"
+          },
+          "games/RetroTV/compact": {
+            "arc_id": "retrotv"
+          },
+          "games/RetroTV/frames": {
+            "arc_id": "retrotv"
+          },
+          "games/RetroTV/scenes": {
+            "arc_id": "retrotv"
+          },
+          "games/RetroTV/v2": {
+            "arc_id": "retrotv"
+          }
+        }
+      }
+    }
+  },
+  "db_id": "datagod/RetroTV",
+  "db_url": "https://raw.githubusercontent.com/datagod/RetroTV/db/db.json.zip",
+  "files": {},
+  "folders": {},
+  "tag_dictionary": {},
+  "timestamp": 1798085907,
+  "v": 1
+}
