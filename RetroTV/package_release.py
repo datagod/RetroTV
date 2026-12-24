@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assemble the RetroTV MiSTer installer from its three build inputs."""
+"""Assemble the RetroTV MiSTer installer from its build inputs."""
 
 import argparse
 import json
@@ -42,6 +42,8 @@ def release_files(rbf, main, ca, midi_dir=None, fireplace=None):
         (HERE / "install.py", RUNTIME + "install.py"),
         (HERE / "Scripts/retrotv_setup.sh", "payload/Scripts/retrotv_setup.sh"),
         (HERE / "Scripts/retrotv_remove.sh", "payload/Scripts/retrotv_remove.sh"),
+        (ROOT / "dist/retrotv_overlay.so", RUNTIME + "retrotv_overlay.so"),
+        (HERE / "retrotv_overlay.c", "sources/retrotv_overlay.c"),
         (HERE / "Analyze_RetroTV_Channels.sh", "payload/Scripts/Analyze_RetroTV_Channels.sh"),
         (HERE / "v2/cabinet.raw", "payload/games/RetroTV/v2/cabinet.raw"),
     ]
@@ -68,6 +70,15 @@ def release_files(rbf, main, ca, midi_dir=None, fireplace=None):
             if Path(name).name != name or name in (".", "..") or "\\" in name:
                 raise ValueError(f"Invalid filename for {channel.name}")
             files.append((folder / name, "payload/" + (channel / name).as_posix()))
+    files.extend([
+        (HERE / "cabinets/sony-bvm-d20f1u-1080p.png", "payload/games/RetroTV/frames/sony-bvm-d20f1u-1080p.png"),
+        (HERE / "cabinets/sony-kv-13fs100-1080p.png", "payload/games/RetroTV/frames/sony-kv-13fs100-1080p.png"),
+        (HERE / "cabinets/sony-pvm-20l5-1080p.png", "payload/games/RetroTV/frames/sony-pvm-20l5-1080p.png"),
+        (HERE / "backgrounds/crt-lounge.jpg", "payload/games/RetroTV/backgrounds/crt-lounge.jpg"),
+        (HERE / "cabinets/sony-wega-kv-27fv310-1080p.png", "payload/games/RetroTV/frames/sony-wega-kv-27fv310-1080p.png"),
+        (HERE / "backgrounds/robs-crt-lounge.jpg", "payload/games/RetroTV/backgrounds/robs-crt-lounge.jpg"),
+        (HERE / "backgrounds/robs-crt-lounge-pinups.jpg", "payload/games/RetroTV/backgrounds/robs-crt-lounge-pinups.jpg"),
+    ])
     for name in COMPACT_CABINETS:
         frame = "compact/" + name + ".raw"
         files.append((HERE / frame, "payload/games/RetroTV/" + frame))

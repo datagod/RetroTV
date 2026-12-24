@@ -17,6 +17,16 @@ the Main source root. With the Arm GNU Toolchain
 `10.2-2020.11` for `arm-none-linux-gnueabihf` on PATH, run `make`
 in that directory. The build writes `bin/MiSTer`.
 
+## TV frame compositor
+
+From the repository root, use the same ARM toolchain to build the shared library
+before packaging. RetroTV falls back to its Python renderer if the library is missing.
+
+~~~sh
+mkdir -p dist
+arm-none-linux-gnueabihf-gcc -O3 -mcpu=cortex-a9 -mfpu=neon -mfloat-abi=hard -fPIC -shared -s RetroTV/retrotv_overlay.c -o dist/retrotv_overlay.so
+~~~
+
 ## FM MIDI library
 
 With CMake, make, curl, and the ARM toolchain on PATH, run this on Linux or WSL.
@@ -50,7 +60,8 @@ Makefile and license, and GitHub's tagged RetroTV source archive.
 Test the extracted payload on hardware before tagging. Use the matching
 source checkout and the exact final ZIP bytes. Never replace an asset in
 place. The Main patch and mount helper contain no legacy runtime paths.
-Renaming the matching patched binary requires no recompilation.
+Use a Main built with the audio.cpp volume hook and matching retrotv_mount.cpp.
+Older builds need a local rebuild to display the volume meter.
 
 1. Run `python3 -m unittest discover -s RetroTV`. Package as above and upload
    `RetroTV-mister.zip` (or `RetroTV-<version>-mister.zip`) to a release

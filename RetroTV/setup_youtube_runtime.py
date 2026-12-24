@@ -49,7 +49,8 @@ def configure():
         original = current.rstrip(b"\0")
         if original == target.rstrip(b"\0"):
             continue
-        if original != expected or len(target) > len(current):
+        # A copy from the old installation already points to its private loader.
+        if original not in (expected, b"/media/fat/linux/yt/ld") or len(target) > len(current):
             raise ValueError(f"Unexpected ARM interpreter: {name}")
         changes.append((path, location, target.ljust(len(current), b"\0")))
     lib = DIRECTORY / "lib"

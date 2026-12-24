@@ -186,9 +186,17 @@ CH 13 - Stock News uses the same scrolling renderer. Write stock in the
 channel's .retrotv-news marker to enable its price board and technology,
 AI, and space headlines from CNBC Tech, TechCrunch AI, and SpaceNews.
 The board repeats in the scroll and shows last sales and percentage
-changes from Nasdaq, in US dollars, with the quote time in Eastern Time.
+changes in US dollars, with trade times in Eastern Time. Nasdaq is primary.
+If Nasdaq fails or returns an older trade, the same symbol is requested
+from Yahoo Finance's unofficial chart endpoint. Yahoo supplies regular
+session prices and change relative to the previous close. Its data may
+be delayed. The heading identifies the sources of the displayed prices.
+Neither provider can replace a newer saved trade with an older one.
 Unavailable symbols keep their last saved quote with an asterisk.
-The default refresh for this channel is five minutes while tuned.
+While tuned, symbol checks start one minute apart, one symbol at a time.
+After the eighth attempt, successful or not, the next round starts after
+a random 5 to 10 minute pause. The cache preserves the rotation on retune.
+Headlines refresh separately every five minutes by default.
 Set news-refresh-minutes.txt in the channel folder to change that interval.
 
 ## RetroTV weather channel

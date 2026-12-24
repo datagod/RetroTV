@@ -78,6 +78,15 @@ def startup(data, remove):
         rb"(?:linux|Scripts/\.config/retrotv)/retrotv-menu\.sh"
         rb"(?:\s*>\s*/dev/null)?(?:\s+2>&1)?\s*&?"
     )
+    # Remove the entire legacy guard to avoid leaving an empty then clause.
+    if not remove:
+        guard = b'if ! ps | grep -q "[r]etrotv-menu.sh"; then'
+        for i in range(len(lines) - 3, -1, -1):
+            if (i + 2 < len(lines) and lines[i].strip() == guard
+                    and controller.fullmatch(lines[i + 1].strip()) and lines[i + 2].strip() == b"fi"):
+                del lines[i:i + 3]
+                if i and lines[i - 1].strip() == b"# RetroTV Escape returns to the main menu":
+                    del lines[i - 1]
     kept = []
     for line in lines:
         managed = line.strip() == START_COMMAND

@@ -124,7 +124,7 @@ while the channel stays tuned.
    `yt-dlp_linux_armv7l` executable and its `_internal` folder side by side.
 3. Copy the executable `node` from the
    [Node.js 22 Linux ARMv7 release](https://nodejs.org/en/download/archive/v22)
-   into the same directory. Use fresh executables when migrating from the old layout.
+   into the same directory. For an upgrade you can copy the contents of the old linux/yt folder instead.
 4. Run **Scripts → retrotv_setup** again
    to prepare the tools for the restricted playback account. Run it again
    after replacing either executable or updating the MiSTer's Linux system.

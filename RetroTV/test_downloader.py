@@ -45,6 +45,8 @@ class DownloaderTests(unittest.TestCase):
             if dest.startswith("games/RetroTV/channels/"):
                 self.assertFalse(entry["overwrite"])
         self.assertIn("Scripts/.config/retrotv/assets", summary["folders"])
+        self.assertIn("Scripts/.config/retrotv/retrotv_overlay.so", summary["files"])
+        self.assertIn("games/RetroTV/frames/sony-pvm-20l5-1080p.png", summary["files"])
 
     def test_bad_inputs(self):
         for tag in ("latest", "main", "v0.2.0?bad"):
@@ -84,6 +86,15 @@ class DownloaderTests(unittest.TestCase):
         self.assertEqual(ini.read_bytes(), original.replace(b"MAIN=linux/retrotv-main\r\n", b""))
         self.assertEqual(boot.read_bytes(), b"#!/bin/sh\necho hi\nexit 0\n")
         self.assertEqual(len(list(self.card.rglob("*.bak"))), 4)
+
+    def test_guarded_upgrade(self):
+        old = START_COMMAND.replace(b"Scripts/.config/retrotv", b"linux")
+        base = b"#!/bin/bash\necho unrelated\n"
+        previous = (base + b"# RetroTV Escape returns to the main menu\n"
+                    b'if ! ps | grep -q "[r]etrotv-menu.sh"; then\n    ' + old + b"\nfi\n")
+        result = startup(previous, False)
+        self.assertEqual(result, startup(base, False))
+        self.assertEqual(startup(result, True), base)
 
     def test_missing_configs(self):
         for name in ("MiSTer", "MiSTer_RetroTV", "_Other/.retrotv/RetroTV.rbf",

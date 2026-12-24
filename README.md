@@ -45,6 +45,69 @@ When a channel takes more than a second to load, its banner shows the
 elapsed wait, for example `CH 26 LOADING 00:04`. The timer clears when the
 channel is ready and resets when you tune to another channel.
 
+Three CRT lounges come with matching Sony frames. From the default TV and
+black background on a fresh installation, use these shortcuts.
+
+| Room | TV | TV key | Background key |
+| --- | --- | --- | --- |
+| [Rob's CRT Lounge](RetroTV/backgrounds/robs-crt-lounge.jpg) | [Sony WEGA KV-27FV310](RetroTV/cabinets/sony-wega-kv-27fv310-1080p.png) | Down | Shift + Down |
+| [Rob's CRT Lounge with pixel-art pinups](RetroTV/backgrounds/robs-crt-lounge-pinups.jpg) | Sony PVM-20L5 | Down twice | Shift + Down twice |
+| [CRT Lounge](RetroTV/backgrounds/crt-lounge.jpg) | [Sony PVM-20L5](RetroTV/cabinets/sony-pvm-20l5-1080p.png) | Down twice | Shift + Down three times |
+
+The frames and rooms are interchangeable. Adding your own artwork can change
+the selection order.
+
+### Sony front panels
+
+From the default TV on a fresh installation, press Down three times for the
+[KV-13FS100](RetroTV/cabinets/sony-kv-13fs100-1080p.png) or four times for
+the [BVM-D20F1U](RetroTV/cabinets/sony-bvm-d20f1u-1080p.png). Both drawings
+preserve the 720x480 window with dark glass above and below the active picture.
+
+* The silver Trinitron has its curved control door closed. The exposed sensor,
+  standby/timer light and power button follow the [production photos](https://crtdatabase.com/crts/sony/sony-kv-13fs100).
+  The [BA-6 service manual](https://archives.doctsf.com/documents/afficher_document.php?num_doc=98637&num_fic=1)
+  gives the 407 by 340 mm cabinet dimensions.
+* The [BVM photos](https://crtdatabase.com/crts/sony/sony-bvm-d20f1u) and
+  [Sony manual](https://www.crt-mon.com/pdf/SONY/SONY-BVM-D24E1WU-Service-Manual.pdf#page=43)
+  show a standalone 444 by 414 mm display with feet. The optional external
+  controller is omitted. The top tally lamp, OPTION socket and three indicators
+  follow the [front-panel diagram](https://www.crt-mon.com/pdf/SONY/SONY-BVM-D24E1WU-Service-Manual.pdf#page=15).
+
+### Custom TV frames
+
+Save a **1920×1080 RGBA PNG** in `games/RetroTV/frames/` on the SD card.
+Use any filename ending in .png. Keep the area around the cabinet transparent
+so the room shows through. RetroTV treats alpha values below 128 as transparent
+and the rest as solid. It always cuts out the **720×480** video window at
+**X 600, Y 290** from the top left. Put the bezel outside that rectangle.
+Leave 600 pixels on either side, 290 above and 310 below. Export the whole
+canvas without trimming transparent edges.
+
+Up / Down rescans the folder and cycles through installed cabinets followed
+by custom frames in filename order. F4 returns to the first available frame.
+Missing or unreadable frames are skipped. To take a built-in cabinet out of
+rotation, move its matching .cab.gz file out of `games/RetroTV/scenes/`.
+Keep the .bg.gz backgrounds there.
+
+### TV shadows
+
+RetroTV saves one compressed shadow per TV in `games/RetroTV/shadows/` on
+the SD card. The shape follows the lower cabinet and feet. It darkens the
+selected surface while keeping the wood grain or other texture visible.
+
+RetroTV preloads the built-in cabinets and up to six custom frames in RAM.
+The ARM compositor applies saved shadows to the current background when
+you switch sets. Switching during the initial preload can still take longer.
+
+A low-priority process prepares missing shadows at startup. RetroTV checks
+for new or changed frames every 10 seconds while running. If you select a
+frame before its shadow is ready, RetroTV prepares it on demand. Replacing
+a frame with a different file size or modification time refreshes its shadow.
+The folder is safe to keep across upgrades. No channel rebuild is needed.
+
+### Backgrounds
+
 Drop JPEG or PNG images into `games/RetroTV/backgrounds` on the MiSTer
 SD card. Use a 1920×1080 image for a full-screen fit. Other 16:9 sizes also
 fill the screen. Shift + Up / Down cycles through your images. The December 8 artwork
@@ -69,7 +132,7 @@ for MiSTer. The Christmas set and room are included in the source folders below.
 | N / P | Next / previous video or song |
 | Space | Pause or resume |
 | M | Mute or unmute |
-| Home / End | Raise or lower the volume |
+| Home / End | Raise or lower the volume. A green meter appears inside the TV for two seconds after the last change. |
 | Page Up / Page Down | Select a track on CH 23, advance a slideshow, or adjust text scrolling speed |
 | Enter | Play the highlighted track on CH 23 |
 | R | Start shuffle on CH 23 and play a random track right away. Press again to return to ordered playback |

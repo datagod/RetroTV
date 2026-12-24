@@ -13,6 +13,7 @@ import json
 import mmap
 import os
 from pathlib import Path
+import random
 import re
 import signal
 import ssl
@@ -38,6 +39,7 @@ STOCK_FEEDS = {
 }
 STOCK_TICKERS = ("SPCX", "TSLA", "ANT", "NVDA", "AMD", "MSFT", "GOOGL", "RKLB")
 NASDAQ_QUOTE = "https://api.nasdaq.com/api/quote/{}/info?assetclass=stocks"
+YAHOO_CHART = "https://query1.finance.yahoo.com/v8/finance/chart/{}?interval=1m&range=1d"
 STOCK_MARKER = "stock"
 STOCK_REFRESH_SECONDS = 300
 MAX_BYTES = 512 * 1024
@@ -155,10 +157,13 @@ def load_quote(quote):
             or not isinstance(session, str) or not re.fullmatch(r"[A-Z -]{0,18}", session)):
         return None
     datetime.fromisoformat(time_et)
-    return {"price": price, "change": change, "time": time_et, "session": session}
+    source = quote.get("source", "NASDAQ")  # Pre-fallback caches were Nasdaq only.
+    if source not in ("NASDAQ", "YAHOO"):
+        return None
+    return {"price": price, "change": change, "time": time_et, "session": session, "source": source}
 
 
-def fetch_quote(ticker, context):
+def fetch_nasdaq(ticker, context):
     try:
         data = json.loads(read_url(NASDAQ_QUOTE.format(ticker), context))["data"]
         if data["symbol"] != ticker:
@@ -186,13 +191,74 @@ def fetch_quote(ticker, context):
             "session": session if re.fullmatch(r"[A-Z -]{0,18}", session) else "",
         })
     except (OSError, ValueError, KeyError, AttributeError, TypeError) as error:
-        print("{} quote unavailable: {}".format(ticker, error), flush=True)
+        print("Nasdaq {} quote unavailable: {}".format(ticker, error), flush=True)
         return None
 
 
-def fetch(stock=False, previous=None):
+def fetch_yahoo(ticker, context):
+    from zoneinfo import ZoneInfo
+
+    try:
+        chart = json.loads(read_url(YAHOO_CHART.format(ticker), context))["chart"]
+        meta = chart["result"][0]["meta"]
+        if (chart.get("error") or meta["symbol"] != ticker or meta["currency"] != "USD"
+                or meta["instrumentType"] != "EQUITY" or meta["exchangeTimezoneName"] != "America/New_York"):
+            raise ValueError("unexpected Yahoo instrument")
+        stamp = meta["regularMarketTime"]
+        if type(stamp) is not int or not 0 < stamp <= time.time() + 300:
+            raise ValueError("invalid trade timestamp")
+        trade = datetime.fromtimestamp(stamp, ZoneInfo("America/New_York"))
+        price = meta["regularMarketPrice"]
+        if type(price) not in (int, float) or not 0 < price < 1_000_000:
+            raise ValueError("invalid sale price")
+        display = "${:.2f}".format(price)
+        change = "--"
+        close = meta.get("previousClose")
+        if type(close) in (int, float) and 0 < close < 1_000_000:
+            pct = "{:+.2f}%".format((price / close - 1) * 100)
+            if len(pct) <= 7:
+                change = pct
+        return load_quote({
+            "price": display if len(display) <= 8 else "${:.0f}".format(price),
+            "change": change, "session": "REGULAR", "source": "YAHOO",
+            "time": trade.replace(tzinfo=None).isoformat(timespec="minutes"),
+        })
+    except (OSError, ValueError, KeyError, IndexError, OverflowError, AttributeError, TypeError) as error:
+        print("Yahoo {} quote unavailable: {}".format(ticker, error), flush=True)
+        return None
+
+
+def fetch_quote(ticker, context, saved=None):
+    for provider in (fetch_nasdaq, fetch_yahoo):
+        quote = provider(ticker, context)
+        if not quote:
+            continue
+        if not saved or quote["time"] >= saved["time"]:
+            return quote
+        print("{} {} older than saved quote.".format(quote["source"], ticker), flush=True)
+    return None
+
+
+def stock_delay(previous):
+    previous = previous or {}
+    now = time.time()
+    return max(0, min(previous.get("quote_due", 0), previous.get("news_due", 0)) - now)
+
+
+def fetch(stock=False, previous=None, interval=STOCK_REFRESH_SECONDS):
+    previous = previous or {}
+    now = time.time()
+    index = previous.get("quote_index", 0)
+    quote_due = previous.get("quote_due", 0)
+    news_due = previous.get("news_due", 0)
+    get_quote = stock and now >= quote_due
+    get_news = not stock or now >= news_due
+    if not get_news and not get_quote:
+        return previous
     context = ssl.create_default_context(cafile=str(CA_PATH))
     feeds = STOCK_FEEDS if stock else FEEDS
+    if not get_news:
+        feeds = {}
     results = [[] for _ in feeds]
     quotes = {}
 
@@ -200,15 +266,16 @@ def fetch(stock=False, previous=None):
         results[index] = fetch_feed(source, url, context)
 
     def collect_quote(ticker):
-        quote = fetch_quote(ticker, context)
+        quote = fetch_quote(ticker, context, previous.get("quotes", {}).get(ticker))
         if quote:
             quotes[ticker] = quote
 
     # Daemon jobs let the controller switch channels during network requests.
     jobs = [Thread(target=collect_news, args=(index, label, url), daemon=True)
             for index, (label, url) in enumerate(feeds.items())]
-    if stock:
-        jobs.extend(Thread(target=collect_quote, args=(ticker,), daemon=True) for ticker in STOCK_TICKERS)
+    if get_quote:
+        symbol = STOCK_TICKERS[index]
+        jobs.append(Thread(target=collect_quote, args=(symbol,), daemon=True))
     for job in jobs:
         job.start()
     for job in jobs:
@@ -222,25 +289,37 @@ def fetch(stock=False, previous=None):
             if key and key not in seen:
                 titles.append({"source": source, "title": title})
                 seen.add(key)
-    if not titles and not quotes:
+    if not stock and not titles:
         raise ValueError("no news or market data returned usable results")
 
     updated = int(time.time())
     counts = ", ".join("{} {}".format(items[0][0], len(items)) for items in results if items)
-    print("Fetched {} unique headlines ({}).".format(len(titles), counts or "none"), flush=True)
+    if get_news:
+        print("Fetched {} unique headlines ({}).".format(len(titles), counts or "none"), flush=True)
+        news_due = now + (interval if titles else RETRY_SECONDS)
     if not stock:
         return {"updated": updated, "titles": titles}
 
-    previous = previous or {}
-    missing = [ticker for ticker in STOCK_TICKERS if ticker not in quotes]
-    print("Fetched {} of {} Nasdaq quotes.".format(len(quotes), len(STOCK_TICKERS)), flush=True)
+    missing = set(previous.get("quote_missing", STOCK_TICKERS))
+    if get_quote:
+        if symbol in quotes:
+            missing.discard(symbol)
+        else:
+            missing.add(symbol)
+        index = (index + 1) % len(STOCK_TICKERS)
+        # Space starts by one minute, then pause after the final response.
+        quote_due = now + 60 if index else time.time() + random.randint(300, 600)
+        print("{} {}. Next {} at {}.".format(
+            symbol, "updated via " + quotes[symbol]["source"] if quotes else "unavailable", STOCK_TICKERS[index],
+            time.strftime("%H:%M:%S", time.localtime(quote_due))), flush=True)
     return {
         "updated": updated,
+        "quote_index": index, "quote_due": quote_due, "news_due": news_due,
         "news_updated": updated if titles else previous.get("news_updated", 0),
-        "news_offline": not titles,
+        "news_offline": not titles if get_news else previous.get("news_offline", False),
         "titles": titles or previous.get("titles", []),
         "quotes": {**previous.get("quotes", {}), **quotes},
-        "quote_missing": missing,
+        "quote_missing": [ticker for ticker in STOCK_TICKERS if ticker in missing],
     }
 
 
@@ -282,7 +361,15 @@ def load_bulletin(path, stock=False):
             missing = data.get("quote_missing", [])
             if not isinstance(missing, list):
                 return None
-            if not titles and not quotes:
+            # Resume the rotation on retune, even during a complete outage.
+            index = data.get("quote_index")
+            if type(index) is int and 0 <= index < len(STOCK_TICKERS):
+                bulletin["quote_index"] = index
+                for key, limit in (("quote_due", 601), ("news_due", 7 * 86400 + 1)):
+                    due = data.get(key)
+                    if type(due) in (int, float) and 0 < due <= min(stamp, time.time()) + limit:
+                        bulletin[key] = due
+            if not titles and not quotes and "quote_due" not in bulletin:
                 return None
             bulletin.update(news_updated=news_updated, news_offline=bool(data.get("news_offline")),
                             quotes=quotes, quote_missing=[ticker for ticker in STOCK_TICKERS if ticker in missing])
@@ -366,7 +453,9 @@ class BulletinRenderer:
             sessions = {quote["session"] for quote in quotes.values()}
             session = next(iter(sessions)) if len(sessions) == 1 else ""
             fact = session + " / USD" if session else "USD"
-            text(y, "NASDAQ QUOTES", colors["cyan"])
+            sources = {quote.get("source", "NASDAQ") for quote in quotes.values()}
+            heading = "NASDAQ / YAHOO" if len(sources) > 1 else next(iter(sources), "STOCK") + " QUOTES"
+            text(y, heading, colors["cyan"])
             y += step
             if quotes:
                 times = {quote["time"] for quote in quotes.values()}
@@ -590,7 +679,7 @@ def channel_bulletin(folder):
 
         return mode, retrotv_weather.load(cache, spec, normalize_title), update
     stock = mode == STOCK_MARKER
-    return mode, load_bulletin(cache, stock), lambda previous: fetch(stock, previous)
+    return mode, load_bulletin(cache, stock), lambda previous: fetch(stock, previous, refresh_seconds(folder, stock))
 
 
 def refresh_daily(folder, mode, once=False):
@@ -660,7 +749,9 @@ def play(folder, tty):
                                    offline=bool((bulletin or {}).get("offline")))
         interval = refresh_seconds(folder, stock, panel)
         delay = 0
-        if bulletin and not bulletin["legacy"]:
+        if stock:
+            delay = stock_delay(bulletin)
+        elif bulletin and not bulletin["legacy"]:
             delay = min(interval, max(0, interval - (time.time() - bulletin["updated"])))
         offline = False
         while True:
@@ -680,9 +771,13 @@ def play(folder, tty):
                     save_bulletin(cache, bulletin)
                 except OSError as error:
                     print("Could not save last bulletin: {}".format(error), flush=True)
-            bank = publish(memory, tty, renderer, bulletin, bank, stock, panel=panel)
+            # A failed or unchanged quote should not restart the scroll.
+            visible = ("quotes", "quote_missing", "titles", "news_updated", "news_offline")
+            if (not stock or offline or not previous or
+                    any(previous.get(key) != bulletin.get(key) for key in visible)):
+                bank = publish(memory, tty, renderer, bulletin, bank, stock, panel=panel)
             offline = False
-            delay = refresh_seconds(folder, stock, panel)
+            delay = stock_delay(bulletin) if stock else refresh_seconds(folder, stock, panel)
 
 
 def stop_worker(_signum, _frame):
