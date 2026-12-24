@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assemble the RetroTV MiSTer installer from its three build inputs."""
+"""Assemble the RetroTV MiSTer installer from its build inputs."""
 
 import argparse
 import json
@@ -11,6 +11,7 @@ from retrotv_scenes import BACKGROUNDS, CABINETS, COMPACT_CABINETS
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
+RUNTIME = "payload/Scripts/.config/retrotv/"
 WORKERS = (
     "retrotv-menu.sh", "retrotv-broadcast.py", "retrotv-music.py", "retrotv-news.py",
     "retrotv_loading.py", "retrotv_guide.py", "retrotv_moon.py", "retrotv_space.py", "retrotv_weather.py", "retrotv_stats.py",
@@ -24,7 +25,7 @@ WORKERS = (
 )
 
 
-def package(rbf, main, ca, archive, midi_dir=None, fireplace=None):
+def release_files(rbf, main, ca, midi_dir=None, fireplace=None):
     files = [
         (HERE / "install.py", "install.py"),
         (ROOT / "INSTALL.md", "INSTALL.md"),
@@ -35,16 +36,21 @@ def package(rbf, main, ca, archive, midi_dir=None, fireplace=None):
         (HERE / "THIRD_PARTY.md", "THIRD_PARTY.md"),
         (HERE / "RetroTV.mgl", "payload/_Other/RetroTV.mgl"),
         (rbf, "payload/_Other/.retrotv/RetroTV.rbf"),
-        (main, "payload/linux/retrotv-main"),
-        (ca, "payload/linux/retrotv-news-ca.pem"),
-        (ROOT / "rtl/media_overlay_font.mem", "payload/linux/retrotv-news-font.mem"),
+        (main, "payload/MiSTer_RetroTV"),
+        (ca, RUNTIME + "retrotv-news-ca.pem"),
+        (ROOT / "rtl/media_overlay_font.mem", RUNTIME + "retrotv-news-font.mem"),
+        (HERE / "install.py", RUNTIME + "install.py"),
+        (HERE / "Scripts/retrotv_setup.sh", "payload/Scripts/retrotv_setup.sh"),
+        (HERE / "Scripts/retrotv_remove.sh", "payload/Scripts/retrotv_remove.sh"),
+        (ROOT / "dist/retrotv_overlay.so", RUNTIME + "retrotv_overlay.so"),
+        (HERE / "retrotv_overlay.c", "sources/retrotv_overlay.c"),
         (HERE / "Analyze_RetroTV_Channels.sh", "payload/Scripts/Analyze_RetroTV_Channels.sh"),
         (HERE / "v2/cabinet.raw", "payload/games/RetroTV/v2/cabinet.raw"),
     ]
-    files.extend((HERE / name, "payload/linux/" + name) for name in WORKERS)
+    files.extend((HERE / name, RUNTIME + name) for name in WORKERS)
     if midi_dir is not None:
         midi_source = "libadlmidi-1.6.2.1.tar.gz"
-        files += [(midi_dir / "libADLMIDI.so", "payload/linux/libADLMIDI.so"),
+        files += [(midi_dir / "libADLMIDI.so", RUNTIME + "libADLMIDI.so"),
                   (midi_dir / midi_source, "sources/" + midi_source)]
     if fireplace is not None:
         destination = "payload/" + FIREPLACE_CHANNEL.as_posix()
@@ -64,6 +70,15 @@ def package(rbf, main, ca, archive, midi_dir=None, fireplace=None):
             if Path(name).name != name or name in (".", "..") or "\\" in name:
                 raise ValueError(f"Invalid filename for {channel.name}")
             files.append((folder / name, "payload/" + (channel / name).as_posix()))
+    files.extend([
+        (HERE / "cabinets/sony-bvm-d20f1u-1080p.png", "payload/games/RetroTV/frames/sony-bvm-d20f1u-1080p.png"),
+        (HERE / "cabinets/sony-kv-13fs100-1080p.png", "payload/games/RetroTV/frames/sony-kv-13fs100-1080p.png"),
+        (HERE / "cabinets/sony-pvm-20l5-1080p.png", "payload/games/RetroTV/frames/sony-pvm-20l5-1080p.png"),
+        (HERE / "backgrounds/crt-lounge.jpg", "payload/games/RetroTV/backgrounds/crt-lounge.jpg"),
+        (HERE / "cabinets/sony-wega-kv-27fv310-1080p.png", "payload/games/RetroTV/frames/sony-wega-kv-27fv310-1080p.png"),
+        (HERE / "backgrounds/robs-crt-lounge.jpg", "payload/games/RetroTV/backgrounds/robs-crt-lounge.jpg"),
+        (HERE / "backgrounds/robs-crt-lounge-pinups.jpg", "payload/games/RetroTV/backgrounds/robs-crt-lounge-pinups.jpg"),
+    ])
     for name in COMPACT_CABINETS:
         frame = "compact/" + name + ".raw"
         files.append((HERE / frame, "payload/games/RetroTV/" + frame))
@@ -75,6 +90,11 @@ def package(rbf, main, ca, archive, midi_dir=None, fireplace=None):
         for marker in sorted((HERE / "channels").glob(pattern)):
             files.append((marker, "payload/games/RetroTV/" + marker.relative_to(HERE).as_posix()))
 
+    return files
+
+
+def package(rbf, main, ca, archive, midi_dir=None, fireplace=None):
+    files = release_files(rbf, main, ca, midi_dir, fireplace)
     for source, _ in files:
         if not source.is_file() or not source.stat().st_size:
             raise ValueError("Missing release file: " + str(source))

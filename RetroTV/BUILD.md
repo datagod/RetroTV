@@ -17,6 +17,16 @@ the Main source root. With the Arm GNU Toolchain
 `10.2-2020.11` for `arm-none-linux-gnueabihf` on PATH, run `make`
 in that directory. The build writes `bin/MiSTer`.
 
+## TV frame compositor
+
+From the repository root, use the same ARM toolchain to build the shared library
+before packaging. RetroTV falls back to its Python renderer if the library is missing.
+
+~~~sh
+mkdir -p dist
+arm-none-linux-gnueabihf-gcc -O3 -mcpu=cortex-a9 -mfpu=neon -mfloat-abi=hard -fPIC -shared -s RetroTV/retrotv_overlay.c -o dist/retrotv_overlay.so
+~~~
+
 ## FM MIDI library
 
 With CMake, make, curl, and the ARM toolchain on PATH, run this on Linux or WSL.
@@ -44,6 +54,50 @@ To bundle CH 52 with its credits, download the licensed clip and pass
 [Download the Fireplace clip](https://github.com/datagod/RetroTV/releases/download/retrotv-media-2026-12-08/RetroTV-Fireplace.mpg).
 The release also supplies the patched MiSTer Main tree, including its
 Makefile and license, and GitHub's tagged RetroTV source archive.
+
+## Publish the Downloader database
+
+Test the extracted payload on hardware before tagging. Use the matching
+source checkout and the exact final ZIP bytes. Never replace an asset in
+place. The Main patch and mount helper contain no legacy runtime paths.
+Use a Main built with the audio.cpp volume hook and matching retrotv_mount.cpp.
+Older builds need a local rebuild to display the volume meter.
+
+1. Run `python3 -m unittest discover -s RetroTV`. Package as above and upload
+   `RetroTV-mister.zip` (or `RetroTV-<version>-mister.zip`) to a release
+   such as `v0.2.0`, along with the corresponding sources.
+2. Run the following from the repository root, substituting the actual
+   tag and filename. The generator indexes only the expected payload from
+   that checkout. It hashes the ZIP and individual files, and protects
+   existing channel files with `overwrite=false`.
+
+   ```sh
+   python3 RetroTV/generate_db.py dist/RetroTV-mister.zip v0.2.0
+   ```
+
+3. Verify the published asset URL and hash against
+   `archives.retrotv.archive_file` in `dist/db/db.json`. Publish
+   `db.json` and `db.json.zip` together at the root of the dedicated
+   `db` branch of `datagod/RetroTV`. For the first publication use
+   `git worktree add --orphan -b db ../retrotv-db` with recent Git.
+   For subsequent releases check out that branch in the worktree and
+   fast-forward it before copying.
+
+   ```sh
+   cp dist/db/db.json dist/db/db.json.zip ../retrotv-db/
+   git -C ../retrotv-db add db.json db.json.zip
+   git -C ../retrotv-db commit -m "Publish RetroTV v0.2.0 database"
+   git -C ../retrotv-db push origin db
+   ```
+
+4. Verify the drop-in on a spare card. Keep the discovery URL and
+   `datagod/RetroTV` ID permanent. Only the release payload URL changes.
+   Repeat publication for each release.
+
+A [MultiDatabases entry](https://github.com/theypsilon/MultiDatabases_MiSTer/blob/main/GUIDELINES.md)
+is a separate contribution using its shared helpers and
+`MultiDatabases/retrotv` ID. Supply the tagged ZIP and the payload map.
+Avoid enabling both feeds on the same card.
 
 ## Cabinet artwork
 

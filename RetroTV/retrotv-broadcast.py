@@ -745,7 +745,7 @@ class ChannelListener:
             argv = Path("/proc/%d/cmdline" % self.host_pid).read_bytes().split(b"\0")
         except FileNotFoundError:
             return False
-        return argv and argv[0] == b"/media/fat/linux/retrotv-main" and any(
+        return argv and argv[0] == b"/media/fat/MiSTer_RetroTV" and any(
             arg.rsplit(b"/", 1)[-1] in (b"RetroTV.rbf", b"RetroTV_2.rbf") for arg in argv[1:])
 
     def show_loading(self, now):

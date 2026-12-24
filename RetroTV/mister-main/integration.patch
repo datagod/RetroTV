@@ -1,3 +1,14 @@
+diff --git a/audio.cpp b/audio.cpp
+--- a/audio.cpp
++++ b/audio.cpp
+@@ -166,4 +166,7 @@
+ 	send_volume();
+ 
++	extern bool retrotv_volume(int volume);
++	if (retrotv_volume(get_volume())) return;
++
+ 	if (vol_att & 0x10)
+ 	{
 diff --git a/input.cpp b/input.cpp
 index 91b8ec0..49fdaf0 100644
 --- a/input.cpp

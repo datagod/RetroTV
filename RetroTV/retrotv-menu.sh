@@ -13,16 +13,16 @@ ROOT=/media/fat/games/RetroTV/channels
 LAST=$ROOT/last
 ACTIVE_PID=/tmp/retrotv-active-mpg-pid
 RESCAN=/tmp/retrotv-rescan-mpg
-BC=/media/fat/linux/retrotv-broadcast.py
-MUSIC=/media/fat/linux/retrotv-music.py
-NEWS=/media/fat/linux/retrotv-news.py
+BC=/media/fat/Scripts/.config/retrotv/retrotv-broadcast.py
+MUSIC=/media/fat/Scripts/.config/retrotv/retrotv-music.py
+NEWS=/media/fat/Scripts/.config/retrotv/retrotv-news.py
 
 log() {
     echo "$(date '+%H:%M:%S') $1" >> "$LOG"
 }
 
 mister_pid() {
-    ps w | awk '/\/media\/fat\/(MiSTer|linux\/retrotv-main) / && !/awk/ {print $1; exit}'
+    ps w | awk '/\/media\/fat\/(MiSTer|MiSTer_RetroTV) / && !/awk/ {print $1; exit}'
 }
 
 core_line() {
@@ -145,7 +145,7 @@ process_channels() {
         pid=$(mister_pid)
         if [ -n "$pid" ]; then
             case "$(core_line "$pid")" in
-                */retrotv-main*RetroTV.rbf\ *|*/retrotv-main*RetroTV_2.rbf\ *)
+                */MiSTer_RetroTV*RetroTV.rbf\ *|*/MiSTer_RetroTV*RetroTV_2.rbf\ *)
                     request=$(mktemp "$RESCAN.XXXXXX") || return 1
                     printf '%s\n' "$selected" > "$request"
                     mv "$request" "$RESCAN" || return 1
@@ -229,7 +229,7 @@ while true; do
         seen=$line
     fi
     case "$line" in
-        */retrotv-main*RetroTV.rbf\ *|*/retrotv-main*RetroTV_2.rbf\ *)
+        */MiSTer_RetroTV*RetroTV.rbf\ *|*/MiSTer_RetroTV*RetroTV_2.rbf\ *)
             legacy_pid=
             if [ ! -S /tmp/retrotv-video.sock ] || ! cmd_open "$pid"; then
                 sleep 1

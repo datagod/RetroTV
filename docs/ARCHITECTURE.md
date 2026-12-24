@@ -80,7 +80,7 @@ Use MiSTer Main's per-core INI setting for the host executable:
 
 ```ini
 [RetroTV]
-main=linux/retrotv-main
+main=MiSTer_RetroTV
 ```
 
 Build that binary from upstream Main revision
@@ -114,8 +114,8 @@ and wraps independently of the current track.
 
 Music playback needs the ALSA-enabled RetroTV build, `mpg123`, and
 `libImlib2.so.1`. Deploy the matching menu and music scripts together.
-The menu expects `/media/fat/linux/retrotv-music.py` and the stock image
-at `/media/fat/linux/assets/music-stock.png`. The last video file stays mounted while tuned to music.
+The menu expects `/media/fat/Scripts/.config/retrotv/retrotv-music.py` and the stock image
+at `/media/fat/Scripts/.config/retrotv/assets/music-stock.png`. The last video file stays mounted while tuned to music.
 
 A persistent UART listener previews Left and Right on dark glass. Each
 label stays visible for at least 100 ms. A playback worker looks up the
@@ -167,7 +167,7 @@ successful headlines and timestamp in a small .latest-bulletin.json
 file inside the news channel and retries after one minute if all feeds fail.
 Deploy the core and controller together with retrotv-news.py, the CA
 bundle, and rtl/media_overlay_font.mem as retrotv-news-font.mem in
-/media/fat/linux.
+/media/fat/Scripts/.config/retrotv.
 
 The worker draws 4096-row strips for the 428, 640, and 720 pixel-wide
 openings and fills the inactive bank. News pages occupy 0x32800000
@@ -186,9 +186,17 @@ CH 13 - Stock News uses the same scrolling renderer. Write stock in the
 channel's .retrotv-news marker to enable its price board and technology,
 AI, and space headlines from CNBC Tech, TechCrunch AI, and SpaceNews.
 The board repeats in the scroll and shows last sales and percentage
-changes from Nasdaq, in US dollars, with the quote time in Eastern Time.
+changes in US dollars, with trade times in Eastern Time. Nasdaq is primary.
+If Nasdaq fails or returns an older trade, the same symbol is requested
+from Yahoo Finance's unofficial chart endpoint. Yahoo supplies regular
+session prices and change relative to the previous close. Its data may
+be delayed. The heading identifies the sources of the displayed prices.
+Neither provider can replace a newer saved trade with an older one.
 Unavailable symbols keep their last saved quote with an asterisk.
-The default refresh for this channel is five minutes while tuned.
+While tuned, symbol checks start one minute apart, one symbol at a time.
+After the eighth attempt, successful or not, the next round starts after
+a random 5 to 10 minute pause. The cache preserves the rotation on retune.
+Headlines refresh separately every five minutes by default.
 Set news-refresh-minutes.txt in the channel folder to change that interval.
 
 ## RetroTV weather channel
@@ -252,5 +260,5 @@ recent compressed snapshot so retuning or restarting preserves it.
 It uses the fixed slideshow banks and UART CC/CD.
 
 Deploy retrotv_moon.py and astronomy_engine-2.1.19-py3-none-any.whl
-alongside the news and weather workers under /media/fat/linux.
+alongside the news and weather workers under /media/fat/Scripts/.config/retrotv.
 The wheel is unmodified and includes Astronomy Engine's MIT license.

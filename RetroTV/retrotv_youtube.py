@@ -23,7 +23,7 @@ from retrotv_live import (
 from retrotv_loading import report as report_loading
 from retrotv_midi import PcmOutput, RATE
 
-TOOLS = HERE / "yt"
+TOOLS = Path("/media/fat/.rtv-yt")
 CA = HERE / "retrotv-news-ca.pem"
 MEDIA_HOST_SUFFIX = ".googlevideo.com"
 MAX_THUMBNAIL = 1024 * 1024

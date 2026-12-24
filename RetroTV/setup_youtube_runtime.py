@@ -7,7 +7,7 @@ import shutil
 import struct
 import sys
 
-DIRECTORY = Path("/media/fat/linux/yt")
+DIRECTORY = Path("/media/fat/.rtv-yt")
 LOADER = Path("/lib/ld-linux-armhf.so.3")
 LIBRARIES = (
     "libatomic.so.1", "libc.so.6", "libdl.so.2", "libgcc_s.so.1", "libm.so.6",
@@ -49,7 +49,8 @@ def configure():
         original = current.rstrip(b"\0")
         if original == target.rstrip(b"\0"):
             continue
-        if original != expected or len(target) > len(current):
+        # A copy from the old installation already points to its private loader.
+        if original not in (expected, b"/media/fat/linux/yt/ld") or len(target) > len(current):
             raise ValueError(f"Unexpected ARM interpreter: {name}")
         changes.append((path, location, target.ljust(len(current), b"\0")))
     lib = DIRECTORY / "lib"

@@ -82,7 +82,7 @@ def main_version(path):
 
 def system_rows(card):
     rows = [f"MiSTer Main: {main_version(card / 'MiSTer')}"]
-    launcher = card / "linux/retrotv-main"
+    launcher = card / "MiSTer_RetroTV"
     if launcher.is_file():
         rows.append(f"RetroTV Main: {main_version(launcher)}")
     release = read_text(Path("/etc/os-release")).splitlines()
